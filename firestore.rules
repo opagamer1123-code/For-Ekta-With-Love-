@@ -112,5 +112,10 @@ service cloud.firestore {
       allow read: if isOwnerAdmin();
       allow write: if false;
     }
+
+    // Test collection for connection health checks
+    match /test/{docId} {
+      allow read: if true;
+    }
   }
 }

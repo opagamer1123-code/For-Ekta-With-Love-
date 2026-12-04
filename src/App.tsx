@@ -16,6 +16,7 @@ import { TriundPrayerSection } from './components/TriundPrayerSection';
 import { PrivacyNoticeModal } from './components/PrivacyNoticeModal';
 import { OwnerDashboardModal, OwnerDashboardTab } from './components/OwnerDashboardModal';
 import { DesktopModePhoneBanner } from './components/DesktopModePhoneBanner';
+import { WelcomeDisclaimer } from './components/WelcomeDisclaimer';
 import { DiaryNote } from './types/notes';
 import { loadNotesFromStorage, saveNotesToStorage } from './services/notesStorage';
 import { romanticAudio } from './services/soundtrack';
@@ -31,6 +32,7 @@ export type AppPage =
   | 'questions';
 
 export default function App() {
+  const [showWelcomeDisclaimer, setShowWelcomeDisclaimer] = useState(true);
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState<AppPage>(() => {
     if (typeof window !== 'undefined') {
@@ -179,107 +181,116 @@ export default function App() {
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#FFF8ED] text-[#693D50] relative flex flex-col font-sans selection:bg-[#F4DDE1] selection:text-[#693D50]">
-      {/* Floating Petals and Romantic Sparkles */}
-      <FloatingPetals />
-
-      {/* Romantic Custom Cursor Heart Trail */}
-      <HeartCursorTrail />
-
-      {/* Storage Warning Banner if localStorage is inaccessible */}
-      {storageError && (
-        <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-800 text-center">
-          {storageError}
-        </div>
+      {/* Cinematic Welcome Disclaimer Screen */}
+      {showWelcomeDisclaimer && (
+        <WelcomeDisclaimer onContinue={() => setShowWelcomeDisclaimer(false)} />
       )}
 
-      {/* Notification banner if phone browser is forcing desktop mode */}
-      <DesktopModePhoneBanner />
+      {!showWelcomeDisclaimer && (
+        <>
+          {/* Floating Petals and Romantic Sparkles */}
+          <FloatingPetals />
 
-      {/* Main Experience Content: Render ONLY the Dedicated Page */}
-      <main className="flex-1 animate-in fade-in duration-300">
-        {/* DEDICATED PAGE 1: Home */}
-        {currentPage === 'home' && (
-          <OpeningEnvelope
-            isOpen={isEnvelopeOpen}
-            onOpen={() => setIsEnvelopeOpen(true)}
-            onLetterRevealed={() => navigateToPage('letter')}
+          {/* Romantic Custom Cursor Heart Trail */}
+          <HeartCursorTrail />
+
+          {/* Storage Warning Banner if localStorage is inaccessible */}
+          {storageError && (
+            <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-800 text-center">
+              {storageError}
+            </div>
+          )}
+
+          {/* Notification banner if phone browser is forcing desktop mode */}
+          <DesktopModePhoneBanner />
+
+          {/* Main Experience Content: Render ONLY the Dedicated Page */}
+          <main className="flex-1 animate-in fade-in duration-300">
+            {/* DEDICATED PAGE 1: Home */}
+            {currentPage === 'home' && (
+              <OpeningEnvelope
+                isOpen={isEnvelopeOpen}
+                onOpen={() => setIsEnvelopeOpen(true)}
+                onLetterRevealed={() => navigateToPage('letter')}
+              />
+            )}
+
+            {/* DEDICATED PAGE 2: My Letter */}
+            {currentPage === 'letter' && (
+              <LoveLetter
+                onContinueStory={() => navigateToPage('notes', 'shared')}
+                onPrevSection={() => navigateToPage('home')}
+              />
+            )}
+
+            {/* DEDICATED PAGE 3: Moments in Motion ♡ */}
+            {currentPage === 'notes' && (
+              <NotesSection
+                notes={notes}
+                isOwnerMode={isOwnerMode}
+                onUpdateNotes={handleUpdateNotes}
+                activeTab={notesTab}
+                onTabChange={(tab) => setNotesTab(tab)}
+                onSwitchToOwnerMode={() => {}}
+                onNextPage={() => navigateToPage('no-one-else')}
+                onPrevPage={() => navigateToPage('letter')}
+              />
+            )}
+
+            {/* DEDICATED PAGE 4: There's No One Else in My Heart ♡ */}
+            {currentPage === 'no-one-else' && (
+              <NoOneElseSection
+                onNextPage={() => navigateToPage('start-over')}
+                onPrevPage={() => navigateToPage('notes', 'shared')}
+              />
+            )}
+
+            {/* DEDICATED PAGE 5: Let's Start Over ♡ */}
+            {currentPage === 'start-over' && (
+              <StartOverSection
+                onNextPage={() => navigateToPage('triund-prayer')}
+                onPrevPage={() => navigateToPage('no-one-else')}
+              />
+            )}
+
+            {/* DEDICATED PAGE 6: A Little Prayer, A Lot of Love (Triund & Hanuman Dada Letter) */}
+            {currentPage === 'triund-prayer' && (
+              <TriundPrayerSection
+                onNextPage={() => navigateToPage('questions')}
+                onPrevPage={() => navigateToPage('start-over')}
+                onOpenAdminUpload={() => {
+                  setOwnerDashboardInitialTab('triund');
+                  setIsOwnerDashboardOpen(true);
+                }}
+                mediaRefreshKey={triundMediaRefreshKey}
+              />
+            )}
+
+            {/* DEDICATED PAGE 7: Questions */}
+            {currentPage === 'questions' && (
+              <ProposalSection
+                onBackToLetter={() => navigateToPage('letter')}
+                onPrevPage={() => navigateToPage('triund-prayer')}
+                onGoHome={() => navigateToPage('home')}
+              />
+            )}
+          </main>
+
+          {/* Privacy Notice Modal */}
+          <PrivacyNoticeModal
+            isOpen={isPrivacyNoticeOpen}
+            onClose={() => setIsPrivacyNoticeOpen(false)}
           />
-        )}
 
-        {/* DEDICATED PAGE 2: My Letter */}
-        {currentPage === 'letter' && (
-          <LoveLetter
-            onContinueStory={() => navigateToPage('notes', 'shared')}
-            onPrevSection={() => navigateToPage('home')}
+          {/* Owner's Dashboard Modal */}
+          <OwnerDashboardModal
+            isOpen={isOwnerDashboardOpen}
+            onClose={() => setIsOwnerDashboardOpen(false)}
+            initialTab={ownerDashboardInitialTab}
+            onTriundMediaUpdated={() => setTriundMediaRefreshKey((k) => k + 1)}
           />
-        )}
-
-        {/* DEDICATED PAGE 3: Moments in Motion ♡ */}
-        {currentPage === 'notes' && (
-          <NotesSection
-            notes={notes}
-            isOwnerMode={isOwnerMode}
-            onUpdateNotes={handleUpdateNotes}
-            activeTab={notesTab}
-            onTabChange={(tab) => setNotesTab(tab)}
-            onSwitchToOwnerMode={() => {}}
-            onNextPage={() => navigateToPage('no-one-else')}
-            onPrevPage={() => navigateToPage('letter')}
-          />
-        )}
-
-        {/* DEDICATED PAGE 4: There's No One Else in My Heart ♡ */}
-        {currentPage === 'no-one-else' && (
-          <NoOneElseSection
-            onNextPage={() => navigateToPage('start-over')}
-            onPrevPage={() => navigateToPage('notes', 'shared')}
-          />
-        )}
-
-        {/* DEDICATED PAGE 5: Let's Start Over ♡ */}
-        {currentPage === 'start-over' && (
-          <StartOverSection
-            onNextPage={() => navigateToPage('triund-prayer')}
-            onPrevPage={() => navigateToPage('no-one-else')}
-          />
-        )}
-
-        {/* DEDICATED PAGE 6: A Little Prayer, A Lot of Love (Triund & Hanuman Dada Letter) */}
-        {currentPage === 'triund-prayer' && (
-          <TriundPrayerSection
-            onNextPage={() => navigateToPage('questions')}
-            onPrevPage={() => navigateToPage('start-over')}
-            onOpenAdminUpload={() => {
-              setOwnerDashboardInitialTab('triund');
-              setIsOwnerDashboardOpen(true);
-            }}
-            mediaRefreshKey={triundMediaRefreshKey}
-          />
-        )}
-
-        {/* DEDICATED PAGE 7: Questions */}
-        {currentPage === 'questions' && (
-          <ProposalSection
-            onBackToLetter={() => navigateToPage('letter')}
-            onPrevPage={() => navigateToPage('triund-prayer')}
-            onGoHome={() => navigateToPage('home')}
-          />
-        )}
-      </main>
-
-      {/* Privacy Notice Modal */}
-      <PrivacyNoticeModal
-        isOpen={isPrivacyNoticeOpen}
-        onClose={() => setIsPrivacyNoticeOpen(false)}
-      />
-
-      {/* Owner's Dashboard Modal */}
-      <OwnerDashboardModal
-        isOpen={isOwnerDashboardOpen}
-        onClose={() => setIsOwnerDashboardOpen(false)}
-        initialTab={ownerDashboardInitialTab}
-        onTriundMediaUpdated={() => setTriundMediaRefreshKey((k) => k + 1)}
-      />
+        </>
+      )}
     </div>
   );
 }
