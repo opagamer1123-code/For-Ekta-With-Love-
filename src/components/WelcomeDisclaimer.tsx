@@ -93,25 +93,17 @@ export const WelcomeDisclaimer: React.FC<WelcomeDisclaimerProps> = ({ onContinue
             For the best experience on your phone, please disable Desktop Site in your browser.
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-3">
-            <button
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              className="flex-1 py-3.5 px-5 rounded-xl bg-[#C5A878] hover:bg-[#b59868] text-black font-sans text-xs font-semibold tracking-wider uppercase transition-all shadow-[0_4px_20px_rgba(197,168,120,0.25)] cursor-pointer text-center"
-            >
-              Switch to Mobile View
-            </button>
-
+          <div>
             <button
               type="button"
               onClick={handleActivateMobileLayout}
-              className={`flex-1 py-3.5 px-5 rounded-xl border text-xs font-sans font-medium tracking-wider uppercase transition-all cursor-pointer text-center ${
+              className={`w-full py-3.5 px-5 rounded-xl border text-xs font-sans font-semibold tracking-wider uppercase transition-all cursor-pointer text-center ${
                 mobileLayoutActivated
                   ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.2)]'
-                  : 'bg-transparent border-white/20 hover:border-[#C5A878]/60 text-white'
+                  : 'bg-[#C5A878] hover:bg-[#b59868] text-black border-transparent shadow-[0_4px_20px_rgba(197,168,120,0.25)]'
               }`}
             >
-              {mobileLayoutActivated ? '✓ Mobile Layout Active' : 'Continue in Mobile Layout'}
+              {mobileLayoutActivated ? '✓ Desktop Mode Turned Off' : 'Turn Off Desktop Mode'}
             </button>
           </div>
         </div>
