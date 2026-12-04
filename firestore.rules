@@ -60,6 +60,19 @@ service cloud.firestore {
         (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
     }
 
+    function isValidTriundMedia(data) {
+      return data.keys().hasAll(['updatedAt']) &&
+        data.keys().hasOnly(['videoUrl', 'thumbnailUrl', 'caption', 'mimeType', 'fileSize', 'originalFilename', 'uploadedAt', 'updatedAt']) &&
+        data.updatedAt is string && data.updatedAt.size() <= 64 &&
+        (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 512)) &&
+        (!('thumbnailUrl' in data) || (data.thumbnailUrl is string && data.thumbnailUrl.size() <= 512)) &&
+        (!('caption' in data) || (data.caption is string && data.caption.size() <= 1000)) &&
+        (!('mimeType' in data) || (data.mimeType is string && data.mimeType.size() <= 128)) &&
+        (!('fileSize' in data) || (data.fileSize is int || data.fileSize is number)) &&
+        (!('originalFilename' in data) || (data.originalFilename is string && data.originalFilename.size() <= 256)) &&
+        (!('uploadedAt' in data) || (data.uploadedAt is string && data.uploadedAt.size() <= 64));
+    }
+
     // Proposal Responses collection:
     // Only the website owner can read submissions to maintain complete privacy.
     // Allow create & update with strict schema validation to allow proposal submissions.
@@ -83,6 +96,15 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if isValidId(likeId) && isValidReelLike(request.resource.data);
       allow delete: if isOwnerAdmin();
+    }
+
+    // Triund Prayer Video & Caption Metadata:
+    // Publicly readable by document ID for Ekta's story page; strictly admin-only writable.
+    match /triund_media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if false;
+      allow create, update: if isOwnerAdmin() && isValidId(mediaId) && isValidTriundMedia(request.resource.data);
+      allow delete: if isOwnerAdmin() && isValidId(mediaId);
     }
 
     // Admins collection (optional RBAC lookup)

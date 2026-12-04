@@ -152,8 +152,8 @@ export const NoOneElseSection: React.FC<NoOneElseSectionProps> = ({
     if (revealStep < 8) return;
     if (handwrittenCharIndex >= fullHighlightString.length) {
       setIsHandwritingDone(true);
-      setTimeout(() => setRevealStep(9), 400); // Reveal signature at the very end
-      return;
+      const doneTimer = setTimeout(() => setRevealStep(9), 400); // Reveal signature at the very end
+      return () => clearTimeout(doneTimer);
     }
 
     // Natural varied pen cadence: average ~28ms per character
@@ -195,9 +195,8 @@ export const NoOneElseSection: React.FC<NoOneElseSectionProps> = ({
   return (
     <section
       id="no-one-else-section"
-      className="py-12 sm:py-20 px-3.5 sm:px-6 lg:px-8 max-w-4xl mx-auto relative z-20 w-full scroll-mt-20 will-change-transform"
-      style={{ willChange: 'transform', transform: 'translateZ(0)' }}
-      aria-label="Chapter 5: There's No One Else in My Heart ♡"
+      className="py-12 sm:py-20 px-3.5 sm:px-6 lg:px-8 max-w-4xl mx-auto relative z-20 w-full scroll-mt-20"
+      aria-label="Chapter 4: There's No One Else in My Heart ♡"
     >
       {/* =================================================================== */}
       {/* 1. CHAPTER HEADING (ELEGANT HANDWRITTEN SCRIPT & GOLD DIVIDER)      */}
@@ -209,26 +208,28 @@ export const NoOneElseSection: React.FC<NoOneElseSectionProps> = ({
             : 'opacity-0 translate-y-6 scale-[0.98]'
         }`}
       >
-        {/* Small Heading Label & Floral Ornament */}
-        <div className="flex items-center justify-center gap-2 mb-2.5 text-[#D995A5]">
-          <span className="font-handwriting text-2xl sm:text-3xl text-[#754052] tracking-wider">
-            ♡ A Confession from My Heart ♡
+        {/* Chapter Kicker Label */}
+        <div className="inline-flex items-center gap-2.5 mb-2.5">
+          <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#C7A66A]/60" />
+          <span className="font-editorial text-sm sm:text-base uppercase tracking-widest text-[#9A7866] font-medium">
+            Chapter 04 · A Confession
           </span>
+          <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#C7A66A]/60" />
         </div>
 
-        {/* Chapter Title in Burgundy Editorial Typography */}
-        <h1 className="font-heading font-serif text-3xl sm:text-4xl lg:text-5xl text-[#4A1D2B] font-semibold leading-tight tracking-tight">
+        {/* Chapter Title in Editorial Serif */}
+        <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#693D50] font-normal leading-tight tracking-tight text-balance">
           There's No One Else in My Heart ♡
         </h1>
 
-        {/* Subtitle in Italic Literary Lora */}
-        <p className="mt-3.5 sm:mt-4 text-sm sm:text-base md:text-lg text-[#754052] font-letter italic leading-relaxed max-w-xl mx-auto">
+        {/* Subtitle in Literary Italic */}
+        <p className="mt-3.5 sm:mt-4 text-sm sm:text-base md:text-lg text-[#9A7866] font-letter italic leading-relaxed max-w-xl mx-auto text-balance">
           “Some feelings are too deep for words, but I'll try to put mine into a little letter for you.”
         </p>
 
         {/* Thin Champagne-Gold Decorative Divider with Botanical Rose Florette */}
-        <div className="mt-5 flex items-center justify-center">
-          <PressedRoseFlorets className="w-48 sm:w-64 h-auto" />
+        <div className="mt-4 flex items-center justify-center">
+          <PressedRoseFlorets className="w-44 sm:w-56 h-auto" />
         </div>
       </div>
 
@@ -267,7 +268,7 @@ export const NoOneElseSection: React.FC<NoOneElseSectionProps> = ({
         <div className="relative z-10 flex items-center justify-between border-b border-[#F8E5E9] pb-3 mb-6 sm:mb-8 text-xs text-[#9A817B]">
           <div className="flex items-center gap-2">
             <span className="font-serif font-bold text-[#754052] tracking-wider text-[11px] sm:text-xs uppercase">
-              Chapter 05
+              Chapter 04
             </span>
             <span aria-hidden="true" className="text-[#C9A66B]">·</span>
             <span className="font-letter italic text-[11px] sm:text-xs text-[#754052]/80">
@@ -449,31 +450,31 @@ export const NoOneElseSection: React.FC<NoOneElseSectionProps> = ({
       {/* 4. CHAPTER NAVIGATION BUTTONS (PREV / NEXT)                         */}
       {/* =================================================================== */}
       <div className="mt-12 sm:mt-16 pt-8 border-t border-[#F8E5E9] flex flex-col sm:flex-row items-center justify-between gap-4">
-        {/* Previous Button to Little Things */}
+        {/* Previous Button to Moments in Motion */}
         <button
           type="button"
           onClick={onPrevPage}
           className="inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full border border-[#D995A5] hover:border-[#754052] text-[#754052] bg-[#FFFDF8] hover:bg-[#F8E5E9]/50 text-xs sm:text-sm font-medium transition-all shadow-2xs hover:shadow-xs active:scale-95 cursor-pointer"
-          aria-label="Return to Little Things that Make You, You"
+          aria-label="Return to Moments in Motion chapter"
         >
           <ChevronLeft className="w-4 h-4 text-[#754052]" />
-          <span>← Previous: Little Things</span>
+          <span>Previous: Moments in Motion ♡</span>
         </button>
 
         {/* Center Chapter Indicator */}
-        <div className="text-xs text-[#9A817B] font-letter italic text-center">
-          Dedicated Page 5 of 6 · There's No One Else in My Heart ♡
+        <div className="text-xs text-[#9A7866] font-editorial uppercase tracking-wider font-medium text-center">
+          Chapter 04 of 07 · There's No One Else in My Heart ♡
         </div>
 
-        {/* Next Button to Questions */}
+        {/* Next Button to Let's Start Over */}
         <button
           type="button"
           onClick={onNextPage}
-          className="inline-flex items-center gap-2 min-h-[44px] px-7 py-2.5 rounded-full bg-gradient-to-r from-[#754052] to-[#4A1D2B] hover:from-[#5A2C3C] hover:to-[#38141F] text-white text-xs sm:text-sm font-medium shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-          aria-label="Continue to Questions chapter"
+          className="inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 rounded-xl bg-[#693D50] hover:bg-[#573142] text-[#FFF8ED] text-xs sm:text-sm font-medium shadow-sm hover:shadow-md transition-all border border-[#C7A66A]/30 cursor-pointer whitespace-nowrap"
+          aria-label="Continue to Let's Start Over chapter"
         >
-          <span>Next: Questions ♡</span>
-          <ChevronRight className="w-4 h-4 text-white" />
+          <span>Next: Let's Start Over ♡</span>
+          <ChevronRight className="w-4 h-4 text-[#FFF8ED]" />
         </button>
       </div>
     </section>

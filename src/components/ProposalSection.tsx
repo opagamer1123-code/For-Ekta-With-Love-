@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { proposalConfig } from '../config/proposalConfig';
 import { HeartConfettiCelebration } from './HeartConfettiCelebration';
+import { HeartExplosion } from './HeartExplosion';
 import { fireProposalConfetti, fireDiaryCompletionConfetti } from '../services/confetti';
 
 type ProposalAnswer = 'yes' | 'time' | 'friend' | null;
@@ -50,10 +51,12 @@ export const ProposalSection: React.FC<ProposalSectionProps> = ({
   const [marriageError, setMarriageError] = useState<string | null>(null);
   const [submittedAnswerText, setSubmittedAnswerText] = useState('');
 
-  // Particle-based confetti effect triggered only once upon reaching the very end
+  // Particle-based confetti & Heart Explosion effect triggered upon reaching the very end
   const bottomSentinelRef = useRef<HTMLDivElement | null>(null);
   const hasTriggeredCompletionConfetti = useRef<boolean>(false);
   const [showCompletionReward, setShowCompletionReward] = useState(false);
+  const [isHeartExplosionActive, setIsHeartExplosionActive] = useState(false);
+  const [explosionTriggerKey, setExplosionTriggerKey] = useState(0);
 
   useEffect(() => {
     // Check if completion has already been celebrated in this session
@@ -74,6 +77,10 @@ export const ProposalSection: React.FC<ProposalSectionProps> = ({
       try {
         sessionStorage.setItem('for_ekta_diary_completed_celebrated', 'true');
       } catch {}
+
+      // Trigger the Heart Explosion effect: small floating hearts drifting upwards from the bottom of the screen
+      setIsHeartExplosionActive(true);
+      setExplosionTriggerKey((prev) => prev + 1);
 
       fireDiaryCompletionConfetti();
       setShowCompletionReward(true);
@@ -244,8 +251,7 @@ export const ProposalSection: React.FC<ProposalSectionProps> = ({
   return (
     <section
       id="proposal-section"
-      className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto relative z-20 will-change-transform"
-      style={{ willChange: 'transform', transform: 'translateZ(0)' }}
+      className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto relative z-20"
       aria-label="The Final Proposal for Ekta"
     >
       {/* Confetti Explosion Celebration Overlay — Strictly ONLY for YES selection */}
@@ -253,55 +259,54 @@ export const ProposalSection: React.FC<ProposalSectionProps> = ({
         <HeartConfettiCelebration
           onDismiss={() => setShowCelebration(false)}
           title="She Said Yes! ♡"
-          subtitle="A shower of love for Ekta ✨"
+          subtitle="A colorful heart confetti blast for Ekta ✨"
         />
       )}
 
-      {/* Soft Rose-to-Cream Glow and Central Heart Illustration */}
-      <div className="text-center mb-10">
-        <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-tr from-[#F8DCE5] to-[#FFF5F8] border border-[#E2A9B8] shadow-md shadow-[#F8DCE5]/50 mb-5 relative group">
-          <Heart className="w-10 h-10 text-[#A64D68] fill-[#A64D68] animate-pulse" />
-          <span className="absolute inset-0 rounded-full bg-[#A64D68]/15 blur-lg -z-10 animate-ping" />
+      {/* Refined Central Stationery Emblem */}
+      <div className="text-center mb-8">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#F8F0E5] border border-[#C7A66A]/40 shadow-sm mb-4">
+          <Heart className="w-6 h-6 text-[#693D50] fill-[#D99AA5]" />
         </div>
 
-        <p className="font-handwriting text-2xl sm:text-3xl text-[#A64D68] mb-2 tracking-wide">
+        <p className="font-editorial text-xl sm:text-2xl text-[#693D50] font-medium tracking-wide">
           {proposalConfig.proposal.leadIn}
         </p>
       </div>
 
       {/* Proposal Card */}
-      <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 md:p-12 border border-[#F8DCE5] shadow-2xl relative overflow-hidden paper-pattern">
-        {/* Subtle decorative background gradient */}
-        <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-[#F8DCE5]/50 to-transparent rounded-bl-full pointer-events-none" />
+      <div className="bg-[#FFFDF9] rounded-3xl p-6 sm:p-10 md:p-12 border border-[#C7A66A]/30 shadow-[0_20px_50px_rgba(105,61,80,0.06)] relative overflow-hidden">
+        {/* Subtle champagne gold corner accent */}
+        <div className="absolute top-0 right-0 w-36 h-36 bg-gradient-to-bl from-[#F4DDE1]/40 via-[#F8F0E5]/30 to-transparent rounded-bl-full pointer-events-none" />
 
         <div className="relative z-10 text-center">
           {/* Main Question for Ekta (Shown before selecting an option) */}
           {!selectedAnswer && (
             <>
-              <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl text-[#5A3545] font-semibold leading-relaxed sm:leading-relaxed mb-8">
+              <h2 className="font-editorial text-2xl sm:text-3xl md:text-4xl text-[#693D50] font-normal leading-relaxed mb-8 text-balance">
                 "{proposalConfig.proposal.question}"
               </h2>
 
               {/* Three Clearly Visible, Accessible Buttons */}
-              <div className="space-y-3.5 max-w-md mx-auto">
+              <div className="space-y-3 max-w-md mx-auto">
                 {/* Option 1: Yes */}
                 <button
                   onClick={() => handleSelectAnswer('yes')}
                   disabled={isSubmitting}
-                  className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#A64D68] to-[#8E3E56] hover:from-[#8E3E56] hover:to-[#5A3545] text-white font-medium text-base sm:text-lg shadow-sm hover:shadow-md transition-all duration-200 flex items-center justify-center gap-3 group focus-visible:ring-3 focus-visible:ring-[#A64D68]/40 focus-visible:outline-hidden disabled:opacity-60 cursor-pointer"
+                  className="w-full py-3.5 px-6 rounded-xl bg-[#693D50] hover:bg-[#573142] text-[#FFF8ED] font-medium text-base sm:text-lg shadow-sm hover:shadow-md transition-all duration-200 flex items-center justify-center gap-2.5 group border border-[#C7A66A]/40 focus-visible:ring-2 focus-visible:ring-[#C7A66A] focus-visible:outline-hidden disabled:opacity-60 cursor-pointer"
                 >
-                  <Sparkles className="w-5 h-5 text-[#F8DCE5]" />
+                  <Sparkles className="w-4 h-4 text-[#C7A66A]" />
                   <span>{proposalConfig.proposal.options.yes.label}</span>
-                  <Heart className="w-5 h-5 text-white fill-white/80 group-hover:scale-110 transition-transform" />
+                  <Heart className="w-4 h-4 text-[#FFF8ED] fill-[#D99AA5] group-hover:scale-110 transition-transform" />
                 </button>
 
                 {/* Option 2: Need Time */}
                 <button
                   onClick={() => handleSelectAnswer('time')}
                   disabled={isSubmitting}
-                  className="w-full py-3.5 px-6 rounded-2xl bg-[#FFF8ED] hover:bg-[#F8DCE5]/50 border border-[#F8DCE5] text-[#5A3545] font-medium text-base shadow-2xs hover:shadow-xs transition-all duration-200 flex items-center justify-center gap-2.5 focus-visible:ring-3 focus-visible:ring-[#A64D68]/40 focus-visible:outline-hidden disabled:opacity-60 cursor-pointer"
+                  className="w-full py-3 px-6 rounded-xl bg-[#F8F0E5]/70 hover:bg-[#F8F0E5] border border-[#C7A66A]/25 text-[#693D50] font-medium text-base shadow-2xs hover:shadow-xs transition-all duration-200 flex items-center justify-center gap-2.5 focus-visible:ring-2 focus-visible:ring-[#C7A66A] focus-visible:outline-hidden disabled:opacity-60 cursor-pointer"
                 >
-                  <Clock className="w-4 h-4 text-[#A64D68]" />
+                  <Clock className="w-4 h-4 text-[#9A7866]" />
                   <span>{proposalConfig.proposal.options.time.label}</span>
                 </button>
 
@@ -309,9 +314,9 @@ export const ProposalSection: React.FC<ProposalSectionProps> = ({
                 <button
                   onClick={() => handleSelectAnswer('friend')}
                   disabled={isSubmitting}
-                  className="w-full py-3.5 px-6 rounded-2xl bg-[#FFF8ED] hover:bg-[#F8DCE5]/50 border border-[#F8DCE5] text-[#5A3545] font-medium text-base shadow-2xs hover:shadow-xs transition-all duration-200 flex items-center justify-center gap-2.5 focus-visible:ring-3 focus-visible:ring-[#A64D68]/40 focus-visible:outline-hidden disabled:opacity-60 cursor-pointer"
+                  className="w-full py-3 px-6 rounded-xl bg-[#F8F0E5]/70 hover:bg-[#F8F0E5] border border-[#C7A66A]/25 text-[#693D50] font-medium text-base shadow-2xs hover:shadow-xs transition-all duration-200 flex items-center justify-center gap-2.5 focus-visible:ring-2 focus-visible:ring-[#C7A66A] focus-visible:outline-hidden disabled:opacity-60 cursor-pointer"
                 >
-                  <Smile className="w-4 h-4 text-[#A64D68]" />
+                  <Smile className="w-4 h-4 text-[#9A7866]" />
                   <span>{proposalConfig.proposal.options.friend.label}</span>
                 </button>
               </div>
@@ -323,12 +328,25 @@ export const ProposalSection: React.FC<ProposalSectionProps> = ({
           {/* =================================================================== */}
           {selectedAnswer === 'yes' && (
             <div className="py-2 animate-in fade-in zoom-in-95 duration-500 text-left">
-              {/* Badge */}
-              <div className="text-center mb-6">
+              {/* Badge & Confetti Replay Trigger */}
+              <div className="flex flex-wrap items-center justify-center gap-2.5 mb-6">
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF0F4] border border-[#E2A9B8] text-[#A64D68] text-xs font-serif shadow-2xs">
                   <Sparkles className="w-3.5 h-3.5 text-[#C7A66A]" />
                   <span>You said Yes · A Question Across Every Universe ♡</span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCelebration(true);
+                    fireProposalConfetti();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#FF1493]/15 to-[#FF4D6D]/15 hover:from-[#FF1493]/25 hover:to-[#FF4D6D]/25 border border-[#FF1493]/35 text-[#B5179E] text-xs font-medium shadow-2xs transition-all active:scale-95 cursor-pointer"
+                  title="Trigger colorful heart confetti blast again"
+                  aria-label="Trigger colorful heart confetti blast again"
+                >
+                  <Heart className="w-3.5 h-3.5 text-[#FF1493] fill-[#FF1493]" />
+                  <span>Confetti Blast ✨</span>
+                </button>
               </div>
 
               {/* The Dedicated Universe Question */}
@@ -550,22 +568,22 @@ export const ProposalSection: React.FC<ProposalSectionProps> = ({
       </div>
 
       {/* Dedicated Page Navigation */}
-      <div className="mt-12 pt-8 border-t border-[#F8DCE5]/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="mt-12 pt-8 border-t border-[#C7A66A]/25 flex flex-col sm:flex-row items-center justify-between gap-4">
         {onPrevPage ? (
           <button
             onClick={onPrevPage}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#A64D68]/40 hover:border-[#A64D68] text-[#A64D68] hover:bg-[#F8DCE5]/30 text-sm font-medium transition-all cursor-pointer"
-            aria-label="Return to There's No One Else in My Heart page"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#C7A66A]/40 hover:border-[#C7A66A] text-[#693D50] hover:bg-[#F8F0E5] text-sm font-medium transition-all cursor-pointer"
+            aria-label="Return to A Little Prayer, A Lot of Love chapter"
           >
-            <span>← Previous: There's No One Else in My Heart</span>
+            <span>← Previous: A Little Prayer ♡</span>
           </button>
         ) : (
           <div className="invisible sm:block w-28" aria-hidden="true" />
         )}
 
         <div className="flex items-center gap-3">
-          <div className="text-xs text-[#9A817B] font-letter italic">
-            Dedicated Page 6 of 6 · Questions ♡
+          <div className="text-xs text-[#9A7866] font-editorial uppercase tracking-wider font-medium">
+            Chapter 07 of 07 · Questions ♡
           </div>
         </div>
 
@@ -589,11 +607,28 @@ export const ProposalSection: React.FC<ProposalSectionProps> = ({
 
       {/* Joyful reward badge for completing the diary */}
       {showCompletionReward && (
-        <div className="mt-8 mb-2 max-w-md mx-auto text-center animate-in fade-in zoom-in-95 duration-700">
-          <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#FFF8ED] via-[#FFF5F8] to-[#FFF8ED] border border-[#C7A66A]/80 text-[#5A3545] shadow-xs text-xs font-serif">
-            <Sparkles className="w-4 h-4 text-[#C7A66A] fill-current animate-pulse shrink-0" />
-            <span className="font-semibold text-[#A64D68]">Diary Completed ♡</span>
-            <span className="text-[#9A817B]">· Thank you for reading every word</span>
+        <div className="mt-8 mb-2 max-w-lg mx-auto text-center animate-in fade-in zoom-in-95 duration-700">
+          <div className="inline-flex flex-col sm:flex-row items-center justify-center gap-2.5 px-5 py-3 rounded-2xl bg-gradient-to-r from-[#FFF8ED] via-[#FFF5F8] to-[#FFF8ED] border border-[#C7A66A]/80 text-[#5A3545] shadow-xs text-xs font-serif">
+            <div className="inline-flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#C7A66A] fill-current animate-pulse shrink-0" />
+              <span className="font-semibold text-[#A64D68]">Diary Completed ♡</span>
+              <span className="text-[#9A817B]">· Thank you for reading every word</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsHeartExplosionActive(true);
+                setExplosionTriggerKey((prev) => prev + 1);
+                fireDiaryCompletionConfetti();
+              }}
+              className="mt-1 sm:mt-0 sm:ml-2 px-3 py-1 rounded-full bg-gradient-to-r from-[#A64D68] to-[#8E3E56] hover:from-[#8E3E56] hover:to-[#A64D68] text-white text-[11px] font-sans font-medium transition-all shadow-2xs hover:scale-105 active:scale-95 cursor-pointer flex items-center gap-1.5"
+              title="Trigger Heart Explosion Again"
+              aria-label="Trigger Heart Explosion Again"
+            >
+              <Heart className="w-3 h-3 fill-current text-[#FFCCD8]" />
+              <span>Heart Explosion ✨</span>
+            </button>
           </div>
         </div>
       )}
@@ -604,6 +639,13 @@ export const ProposalSection: React.FC<ProposalSectionProps> = ({
         id="diary-completion-sentinel"
         className="w-full h-8 pointer-events-none"
         aria-hidden="true"
+      />
+
+      {/* Heart Explosion Effect: Small floating heart particles drifting upwards from screen bottom */}
+      <HeartExplosion
+        isActive={isHeartExplosionActive}
+        triggerKey={explosionTriggerKey}
+        onComplete={() => setIsHeartExplosionActive(false)}
       />
     </section>
   );

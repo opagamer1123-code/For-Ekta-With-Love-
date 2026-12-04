@@ -441,8 +441,8 @@ export const ReelsGallery: React.FC<ReelsGalleryProps> = ({
       <div className="w-full max-w-3xl mx-auto mb-6 space-y-3.5">
         {/* Search Bar */}
         <div className="relative w-full max-w-md mx-auto">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9A817B]">
-            <Search className="w-4 h-4 text-[#A64D68]/70" />
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9A7866]">
+            <Search className="w-4 h-4 text-[#C7A66A]" />
           </div>
 
           <input
@@ -450,7 +450,7 @@ export const ReelsGallery: React.FC<ReelsGalleryProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search memories by number, title, or words... ♡"
-            className="w-full pl-10 pr-9 py-2.5 rounded-full bg-[#FFFDF9] border border-[#F8DCE5] focus:border-[#C7A66A] focus:ring-2 focus:ring-[#C7A66A]/20 text-xs sm:text-sm text-[#5A3545] placeholder-[#9A817B]/70 shadow-2xs outline-none transition-all"
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#C7A66A]/30 focus:border-[#C7A66A] focus:ring-2 focus:ring-[#C7A66A]/20 text-xs sm:text-sm text-[#693D50] placeholder-[#9A7866]/60 shadow-2xs outline-none transition-all"
             aria-label="Search reel video memories"
           />
 
@@ -458,7 +458,7 @@ export const ReelsGallery: React.FC<ReelsGalleryProps> = ({
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#9A817B] hover:text-[#5A3545] cursor-pointer"
+              className="absolute inset-y-0 right-0 pr-3 flex items-center text-[#9A7866] hover:text-[#693D50] cursor-pointer"
               aria-label="Clear search query"
             >
               <X className="w-4 h-4" />
@@ -466,7 +466,7 @@ export const ReelsGallery: React.FC<ReelsGalleryProps> = ({
           )}
         </div>
 
-        {/* Category Filter Pills */}
+        {/* Category Filter Controls */}
         <div className="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap text-xs">
           {categories.map((cat) => {
             const isSelected = selectedCategory === cat;
@@ -475,17 +475,17 @@ export const ReelsGallery: React.FC<ReelsGalleryProps> = ({
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-full transition-all duration-200 cursor-pointer font-medium ${
+                className={`px-3 py-1.5 rounded-lg transition-all duration-200 cursor-pointer text-xs ${
                   isSelected
-                    ? 'bg-gradient-to-r from-[#A64D68] to-[#8E3E56] text-white shadow-xs border border-[#C7A66A]/60 scale-102'
-                    : 'bg-[#FFFDF9] text-[#5A3545]/80 hover:text-[#A64D68] hover:bg-[#F8DCE5]/40 border border-[#F8DCE5]'
+                    ? 'bg-[#693D50] text-[#FFF8ED] shadow-2xs border border-[#C7A66A]/40 font-medium'
+                    : 'bg-[#F8F0E5]/80 text-[#693D50]/80 hover:text-[#693D50] hover:bg-[#F4DDE1]/60 border border-transparent'
                 }`}
                 aria-pressed={isSelected}
               >
                 {cat === 'Liked ♡' ? (
                   <span className="flex items-center gap-1">
                     <span>Liked</span>
-                    <span className="text-[#E2556E]">❤️</span>
+                    <span className="text-[#D99AA5]">❤️</span>
                     <span className="text-[10px] opacity-80">({activeLikedIds.length})</span>
                   </span>
                 ) : (

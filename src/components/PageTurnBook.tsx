@@ -61,25 +61,16 @@ export const PageTurnBook: React.FC<PageTurnBookProps> = ({
   const isFirst = currentIdx === 0;
   const isLast = currentIdx === total - 1;
 
-  // Synchronize soundtrack: Play Dil Se Dil at 30% volume ONLY when entering Chapter 6 ("The Boy Behind the Story")
+  // Synchronize soundtrack: Play Dil Se Dil ONLY when entering "The Boy Behind the Story"
   useEffect(() => {
-    const chapter = chapters[currentIdx];
-    if (!chapter) return;
-
-    const hasChapter6 = chapters.some(
-      (c) => c.chapterNumber === 6 || (typeof c.title === 'string' && c.title.toLowerCase().includes('boy behind'))
+    const revealIdx = chapters.findIndex(
+      (c) => typeof c.title === 'string' && c.title.toLowerCase().includes('boy behind')
     );
-    if (!hasChapter6) return;
+    if (revealIdx === -1) return;
 
-    const isChapter6 =
-      chapter.chapterNumber === 6 ||
-      (typeof chapter.title === 'string' && chapter.title.toLowerCase().includes('boy behind'));
-
-    const isBeforeChapter6 = typeof chapter.chapterNumber === 'number' && chapter.chapterNumber < 6;
-
-    if (isChapter6) {
+    if (currentIdx === revealIdx) {
       romanticAudio.playForChapter6().catch(() => {});
-    } else if (isBeforeChapter6) {
+    } else if (currentIdx < revealIdx) {
       romanticAudio.pause();
     }
   }, [currentIdx, chapters]);
@@ -93,22 +84,14 @@ export const PageTurnBook: React.FC<PageTurnBookProps> = ({
   const turnToPage = (newIdx: number, direction: 'next' | 'prev') => {
     if (isTurning || newIdx === currentIdx || newIdx < 0 || newIdx >= total) return;
 
-    const targetChap = chapters[newIdx];
-    if (targetChap) {
-      const hasChapter6 = chapters.some(
-        (c) => c.chapterNumber === 6 || (typeof c.title === 'string' && c.title.toLowerCase().includes('boy behind'))
-      );
-      if (hasChapter6) {
-        const isEnteringChapter6 =
-          targetChap.chapterNumber === 6 ||
-          (typeof targetChap.title === 'string' && targetChap.title.toLowerCase().includes('boy behind'));
-        const isTurningBeforeChapter6 = typeof targetChap.chapterNumber === 'number' && targetChap.chapterNumber < 6;
-
-        if (isEnteringChapter6) {
-          romanticAudio.playForChapter6().catch(() => {});
-        } else if (isTurningBeforeChapter6) {
-          romanticAudio.pause();
-        }
+    const revealIdx = chapters.findIndex(
+      (c) => typeof c.title === 'string' && c.title.toLowerCase().includes('boy behind')
+    );
+    if (revealIdx !== -1) {
+      if (newIdx === revealIdx) {
+        romanticAudio.playForChapter6().catch(() => {});
+      } else if (newIdx < revealIdx) {
+        romanticAudio.pause();
       }
     }
 
@@ -305,21 +288,21 @@ export const PageTurnBook: React.FC<PageTurnBookProps> = ({
     <div className="flex flex-col h-full justify-between relative">
       <div>
         {/* Elegant Stationery Header */}
-        <div className="mb-6 sm:mb-8 pb-3 sm:pb-4 border-b border-[#F0D5DE]/90 flex flex-col gap-1 relative z-10">
+        <div className="mb-6 sm:mb-8 pb-3 sm:pb-4 border-b border-[#C7A66A]/20 flex flex-col gap-1 relative z-10">
           <div className="flex items-center justify-between gap-3 mb-1">
-            <span className="font-handwriting text-2xl sm:text-3xl text-[#A64D68] tracking-wide inline-flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#A64D68]/50" aria-hidden="true" />
+            <span className="font-editorial text-lg sm:text-xl text-[#693D50] tracking-wide inline-flex items-center gap-2 font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C7A66A]" aria-hidden="true" />
               {sectionTitle} {ch.chapterNumber}
             </span>
-            <span className="text-xs font-serif italic text-[#9A817B]">
+            <span className="text-xs font-editorial italic text-[#9A7866]">
               {ch.chapterNumber} of {total}
             </span>
           </div>
-          <h2 className="font-heading text-2xl sm:text-3xl text-[#5A3545] font-semibold tracking-tight">
+          <h2 className="font-editorial text-2xl sm:text-3xl text-[#693D50] font-normal tracking-tight">
             {ch.title}
           </h2>
           {ch.subtitle && (
-            <p className="font-serif italic text-xs sm:text-sm text-[#9A817B]">
+            <p className="font-letter italic text-xs sm:text-sm text-[#9A7866]">
               {ch.subtitle}
             </p>
           )}
@@ -343,7 +326,7 @@ export const PageTurnBook: React.FC<PageTurnBookProps> = ({
   );
 
   return (
-    <div ref={bookContainerRef} className="w-full max-w-3xl mx-auto flex flex-col items-center select-none">
+    <div ref={bookContainerRef} className="w-full max-w-3xl mx-auto flex flex-col items-center select-none overflow-hidden">
       {/* Chapter Carousel Pills */}
       <div className="w-full flex items-center justify-between gap-2 mb-4 px-2 flex-wrap">
         <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto py-1 px-1 no-scrollbar">
@@ -399,7 +382,7 @@ export const PageTurnBook: React.FC<PageTurnBookProps> = ({
 
       {/* 3D Physical Book Container (with Touch Swipe Support for Phones) */}
       <div
-        className="w-full relative py-2 [perspective:1400px] touch-pan-y"
+        className="w-full max-w-full overflow-hidden relative py-2 [perspective:1400px] touch-pan-y rounded-3xl"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
@@ -473,7 +456,7 @@ export const PageTurnBook: React.FC<PageTurnBookProps> = ({
             <button
               onClick={onReturnHome}
               disabled={isTurning}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-[#A64D68]/30 hover:border-[#A64D68] text-[#A64D68] hover:bg-[#F8DCE5]/30 text-xs font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#C7A66A]/35 hover:border-[#C7A66A] text-[#693D50] hover:bg-[#F8F0E5] text-xs font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               aria-label="Return to Home opening"
             >
               <span>← Return to Home</span>
@@ -485,16 +468,16 @@ export const PageTurnBook: React.FC<PageTurnBookProps> = ({
           <button
             onClick={handlePrev}
             disabled={isTurning}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#A64D68]/40 hover:border-[#A64D68] text-[#A64D68] hover:bg-[#F8DCE5]/30 text-sm font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#C7A66A]/35 hover:border-[#C7A66A] text-[#693D50] hover:bg-[#F8F0E5] text-xs sm:text-sm font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             aria-label="Turn to previous page"
           >
             <ChevronLeft className="w-4 h-4" />
-            <span>← Previous Page</span>
+            <span>Previous Page</span>
           </button>
         )}
 
         {/* Page progress text */}
-        <span className="text-xs font-medium text-[#9A817B]">
+        <span className="text-xs font-editorial uppercase tracking-wider text-[#9A7866]">
           {sectionTitle} {currentChapter.chapterNumber} of {total}
         </span>
 
@@ -503,7 +486,7 @@ export const PageTurnBook: React.FC<PageTurnBookProps> = ({
           <button
             onClick={handleNext}
             disabled={isTurning}
-            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#A64D68] via-[#9B455F] to-[#8E3E56] hover:from-[#933D56] hover:to-[#5A3545] text-white text-sm sm:text-base font-medium shadow-[0_6px_20px_rgba(166,77,104,0.3)] hover:shadow-[0_8px_24px_rgba(166,77,104,0.4)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl bg-[#693D50] hover:bg-[#573142] text-[#FFF8ED] text-xs sm:text-sm font-medium shadow-sm hover:shadow-md transition-all duration-200 border border-[#C7A66A]/30 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             aria-label={`Turn to page ${currentChapter.chapterNumber + 1}`}
           >
             <span>Next Page ♡</span>
@@ -513,7 +496,7 @@ export const PageTurnBook: React.FC<PageTurnBookProps> = ({
           <button
             onClick={onComplete}
             disabled={isTurning}
-            className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#A64D68] to-[#8E3E56] hover:from-[#933D56] hover:to-[#5A3545] text-white text-sm sm:text-base font-medium shadow-[0_6px_20px_rgba(166,77,104,0.3)] hover:shadow-[0_8px_24px_rgba(166,77,104,0.4)] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 rounded-xl bg-[#693D50] hover:bg-[#573142] text-[#FFF8ED] text-xs sm:text-sm font-medium shadow-sm hover:shadow-md transition-all duration-200 border border-[#C7A66A]/30 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
             aria-label="Continue to next section"
           >
             <span>{completeButtonText}</span>

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Printer, X, Download, Heart, Feather, Sparkles, Scroll } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Printer, X, Heart, Feather, Scroll } from 'lucide-react';
 import { letterStoryPages } from '../config/ektaStoryConfig';
 
 interface PrintableLoveLetterModalProps {
@@ -33,18 +34,18 @@ export const PrintableLoveLetterModal: React.FC<PrintableLoveLetterModalProps> =
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
   const handleTriggerPrint = () => {
     // Delicately trigger native browser print which opens the Print & Save as PDF dialog
     window.print();
   };
 
-  return (
+  return createPortal(
     <div
       id="printable-love-letter-backdrop"
       ref={modalRef}
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-md flex flex-col items-center justify-start py-6 px-3 sm:px-6 print:p-0 print:bg-transparent"
+      className="fixed inset-0 z-[9999] overflow-y-auto bg-black/60 backdrop-blur-md flex flex-col items-center justify-start py-6 px-3 sm:px-6 print:p-0 print:bg-transparent"
       role="dialog"
       aria-modal="true"
       aria-label="Printable Love Letter for Ekta"
@@ -243,6 +244,7 @@ export const PrintableLoveLetterModal: React.FC<PrintableLoveLetterModalProps> =
           <span>Print or Save All 5 Pages as PDF</span>
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

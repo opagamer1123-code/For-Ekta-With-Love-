@@ -2,12 +2,69 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#FFF8ED" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="For Ekta ♡" />
     <meta name="format-detection" content="telephone=no" />
+    <script>
+      (function() {
+        // Enforce true mobile viewport & automatically disable desktop mode on phones
+        function autoUntickDesktopMode() {
+          var hasTouch = (navigator.maxTouchPoints > 0) || ('ontouchstart' in window);
+          var screenW = window.screen ? Math.min(window.screen.width, window.screen.height) : window.innerWidth;
+          var screenH = window.screen ? Math.max(window.screen.width, window.screen.height) : window.innerHeight;
+          var isMobileUA = /Android|iPhone|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent);
+          var isPhone = hasTouch && (screenW <= 650 || isMobileUA);
+
+          var meta = document.querySelector('meta[name="viewport"]');
+          if (!meta) {
+            meta = document.createElement('meta');
+            meta.name = 'viewport';
+            document.head.appendChild(meta);
+          }
+
+          if (isPhone) {
+            document.documentElement.classList.add('is-phone-device');
+            document.documentElement.classList.add('is-mobile-device');
+            document.documentElement.setAttribute('data-device-type', 'mobile');
+
+            // Detect if mobile browser has "Desktop site" toggled on (virtual viewport >= 750px on a phone)
+            var isDesktopModeActive = window.innerWidth >= 750 || (window.innerWidth > screenW * 1.35);
+            if (isDesktopModeActive) {
+              window.__DESKTOP_MODE_AUTO_UNTICKED__ = true;
+              document.documentElement.classList.add('desktop-mode-override');
+              document.documentElement.setAttribute('data-desktop-mode-unticked', 'true');
+
+              var isLandscape = window.innerWidth > window.innerHeight;
+              var targetWidth = isLandscape ? Math.max(screenW, screenH) : Math.min(screenW, screenH);
+              if (!targetWidth || targetWidth <= 0) targetWidth = 390;
+
+              // Force viewport to phone physical width to completely override 980px desktop zoom-out
+              var forcedContent = 'width=' + targetWidth + ', initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+              if (meta.getAttribute('content') !== forcedContent) {
+                meta.setAttribute('content', forcedContent);
+              }
+            } else {
+              var standardMobile = 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover';
+              if (meta.getAttribute('content') !== standardMobile) {
+                meta.setAttribute('content', standardMobile);
+              }
+            }
+          } else {
+            meta.setAttribute('content', 'width=device-width, initial-scale=1.0, viewport-fit=cover');
+          }
+        }
+
+        autoUntickDesktopMode();
+        window.addEventListener('resize', autoUntickDesktopMode);
+        window.addEventListener('orientationchange', autoUntickDesktopMode);
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', autoUntickDesktopMode);
+        }
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -19,7 +76,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Cedarville+Cursive&family=Kalam:wght@300;400;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Marck+Script&family=Playfair+Display:ital,wght@0,400..800;1,400..800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Cedarville+Cursive&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Kalam:wght@300;400;700&family=Lora:ital,wght@0,400..700;1,400..700&family=Marck+Script&family=Playfair+Display:ital,wght@0,400..800;1,400..800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
     <script>
       // Gracefully silence sandbox iframe WebSocket connection errors
       window.addEventListener('error', function (e) {

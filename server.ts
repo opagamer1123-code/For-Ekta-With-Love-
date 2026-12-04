@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import fs from 'fs';
+import crypto from 'crypto';
+import multer from 'multer';
 import nodemailer from 'nodemailer';
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import {
@@ -30,6 +32,29 @@ const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
 app.use(express.json({ limit: '1mb' }));
 app.use('/assets', express.static(path.resolve(__dirname, 'public/assets')));
+
+// Persistent storage directory for admin-uploaded Triund video & thumbnail
+const TRIUND_UPLOAD_DIR = path.resolve(__dirname, 'public/uploads/triund');
+const TRIUND_METADATA_FILE = path.resolve(TRIUND_UPLOAD_DIR, 'metadata.json');
+fs.mkdirSync(TRIUND_UPLOAD_DIR, { recursive: true });
+
+// Serve uploaded Triund media with HTTP byte-range support for smooth video seeking,
+// while blocking direct access to internal JSON metadata files.
+app.use('/uploads/triund', (req, res, next) => {
+  if (req.path.toLowerCase().endsWith('.json')) {
+    return res.status(404).end();
+  }
+  return next();
+});
+app.use(
+  '/uploads/triund',
+  express.static(TRIUND_UPLOAD_DIR, {
+    acceptRanges: true,
+    dotfiles: 'deny',
+    index: false,
+    maxAge: '1h',
+  })
+);
 
 // -----------------------------------------------------------------------------
 // Firebase Firestore Client Initialization
@@ -488,7 +513,7 @@ async function recordProposalInFirestore(payload: ProposalSubmissionPayload): Pr
   if (inMemorySubmissions.length > 50) inMemorySubmissions.pop();
 
   return {
-    saved: saved || Boolean(db),
+    saved,
     emailQueued,
     mailDocId,
   };
@@ -734,7 +759,7 @@ async function recordReelLikeInFirestore(payload: ReelLikePayload): Promise<{
   notifiedReelLikesCache.add(payload.reelId);
 
   return {
-    saved: saved || Boolean(db),
+    saved,
     emailQueued,
     alreadyNotified: alreadyNotifiedInMemory || alreadyNotifiedInDb,
     isLiked: true,
@@ -927,8 +952,8 @@ app.get('/api/health', (_req: Request, res: Response) => {
   });
 });
 
-// 1. Endpoint: Immediate response for "I need a little more time 🌷" or "I'm sorry, I don't feel the same"
-app.post('/api/proposal/submit-response', async (req: Request, res: Response) => {
+// 1. Handler & Endpoint: Immediate response for "I need a little more time 🌷" or "I'm sorry, I don't feel the same"
+async function handleProposalResponse(req: Request, res: Response) {
   const clientIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
 
   if (isRateLimited(clientIp)) {
@@ -939,7 +964,7 @@ app.post('/api/proposal/submit-response', async (req: Request, res: Response) =>
   }
 
   try {
-    const { proposalChoice, readingDuration } = req.body;
+    const { proposalChoice, readingDuration } = req.body || {};
     const choice = typeof proposalChoice === 'string' ? proposalChoice.trim() : '';
 
     if (!choice) {
@@ -975,10 +1000,12 @@ app.post('/api/proposal/submit-response', async (req: Request, res: Response) =>
       error: 'An unexpected error occurred while saving your response. Please try again.',
     });
   }
-});
+}
 
-// 2. Endpoint: Submission of the marriage question for YES ("Yes, let's give our story a beautiful beginning ❤️")
-app.post('/api/proposal/submit-marriage', async (req: Request, res: Response) => {
+app.post('/api/proposal/submit-response', handleProposalResponse);
+
+// 2. Handler & Endpoint: Submission of the marriage question for YES ("Yes, let's give our story a beautiful beginning ❤️")
+async function handleMarriageSubmission(req: Request, res: Response) {
   const clientIp = (req.headers['x-forwarded-for'] as string) || req.socket.remoteAddress || 'unknown';
 
   if (isRateLimited(clientIp)) {
@@ -989,7 +1016,7 @@ app.post('/api/proposal/submit-marriage', async (req: Request, res: Response) =>
   }
 
   try {
-    const { proposalChoice, marriageAnswer, question2, answer, readingDuration } = req.body;
+    const { proposalChoice, marriageAnswer, question2, answer, readingDuration } = req.body || {};
     const choice =
       typeof proposalChoice === 'string' && proposalChoice.trim()
         ? proposalChoice.trim()
@@ -1049,25 +1076,29 @@ app.post('/api/proposal/submit-marriage', async (req: Request, res: Response) =>
       error: 'An unexpected server error occurred while processing your answer. Please try again.',
     });
   }
-});
+}
+
+app.post('/api/proposal/submit-marriage', handleMarriageSubmission);
 
 // Backward compatibility router aliases
 app.post('/api/proposal/submit-complete', (req: Request, res: Response) => {
-  if (req.body.marriageAnswer || req.body.question2 || req.body.answer || req.body.question1) {
-    return (app as any)._router.handle({ ...req, url: '/api/proposal/submit-marriage' }, res);
+  const body = req.body || {};
+  if (body.marriageAnswer || body.question2 || body.answer || body.question1) {
+    return handleMarriageSubmission(req, res);
   }
-  return (app as any)._router.handle({ ...req, url: '/api/proposal/submit-response' }, res);
+  return handleProposalResponse(req, res);
 });
 
 app.post('/api/proposal/submit-initial', (req: Request, res: Response) => {
-  return (app as any)._router.handle({ ...req, url: '/api/proposal/submit-response' }, res);
+  return handleProposalResponse(req, res);
 });
 
 app.post('/api/proposal/submit', (req: Request, res: Response) => {
-  if (req.body.marriageAnswer || req.body.question2 || req.body.answer || req.body.question1) {
-    return (app as any)._router.handle({ ...req, url: '/api/proposal/submit-marriage' }, res);
+  const body = req.body || {};
+  if (body.marriageAnswer || body.question2 || body.answer || body.question1) {
+    return handleMarriageSubmission(req, res);
   }
-  return (app as any)._router.handle({ ...req, url: '/api/proposal/submit-response' }, res);
+  return handleProposalResponse(req, res);
 });
 
 // -----------------------------------------------------------------------------
@@ -1191,27 +1222,464 @@ app.get('/api/reels/likes', async (_req: Request, res: Response) => {
 });
 
 // -----------------------------------------------------------------------------
-// Owner Dashboard Endpoints (Protected by OWNER_PASSCODE)
+// Owner Dashboard & Admin Media Auth Helpers
 // -----------------------------------------------------------------------------
+const OWNER_ADMIN_EMAILS = new Set(['arforecovery07@gmail.com', 'opagamer1123@gmail.com']);
+const verifiedFirebaseTokenCache = new Map<string, { email: string; expiresAt: number }>();
+
+function timingSafeStringMatch(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 function verifyOwnerAuth(req: Request): boolean {
   const passcode = (process.env.OWNER_PASSCODE || process.env.ADMIN_SECRET || 'ekta2025').trim();
   const headerKey = (req.headers['x-owner-key'] as string) || (req.headers['x-admin-key'] as string);
   const authHeader = req.headers.authorization;
 
-  if (headerKey && headerKey === passcode) return true;
+  if (headerKey && timingSafeStringMatch(headerKey.trim(), passcode)) return true;
   if (authHeader && authHeader.startsWith('Bearer ')) {
     const token = authHeader.substring(7).trim();
-    if (token === passcode) return true;
+    if (token && timingSafeStringMatch(token, passcode)) return true;
   }
   return false;
 }
 
-// Get Owner Dashboard status, Firestore responses, and Trigger Email queue
-app.get('/api/owner/status', async (req: Request, res: Response) => {
-  if (!verifyOwnerAuth(req)) {
-    return res.status(401).json({ success: false, error: 'Unauthorized. Invalid owner passcode.' });
+async function verifyFirebaseAdminIdToken(idToken: string): Promise<string | null> {
+  if (!idToken || idToken.length < 40 || !firebaseConfig.apiKey) return null;
+
+  const tokenHash = crypto.createHash('sha256').update(idToken).digest('hex');
+  const cached = verifiedFirebaseTokenCache.get(tokenHash);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.email;
   }
 
+  try {
+    const response = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(firebaseConfig.apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      }
+    );
+    if (!response.ok) return null;
+    const data = (await response.json()) as {
+      users?: Array<{ email?: string; emailVerified?: boolean }>;
+    };
+    const user = data.users?.[0];
+    const email = (user?.email || '').toLowerCase();
+    if (user?.emailVerified === true && OWNER_ADMIN_EMAILS.has(email)) {
+      verifiedFirebaseTokenCache.set(tokenHash, {
+        email,
+        expiresAt: Date.now() + 60 * 1000,
+      });
+      if (verifiedFirebaseTokenCache.size > 200) {
+        const now = Date.now();
+        for (const [k, v] of verifiedFirebaseTokenCache.entries()) {
+          if (v.expiresAt <= now) verifiedFirebaseTokenCache.delete(k);
+        }
+      }
+      return email;
+    }
+  } catch (err) {
+    console.warn('Firebase ID token verification failed:', err);
+  }
+  return null;
+}
+
+async function verifyOwnerAuthAsync(req: Request): Promise<boolean> {
+  if (verifyOwnerAuth(req)) return true;
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.substring(7).trim();
+    const verifiedEmail = await verifyFirebaseAdminIdToken(token);
+    if (verifiedEmail) return true;
+  }
+  return false;
+}
+
+async function requireOwnerAuthMiddleware(req: Request, res: Response, next: express.NextFunction) {
+  const authorized = await verifyOwnerAuthAsync(req);
+  if (!authorized) {
+    return res.status(401).json({
+      success: false,
+      error: 'Unauthorized. Admin sign-in or owner passcode required.',
+    });
+  }
+  return next();
+}
+
+// -----------------------------------------------------------------------------
+// Triund Prayer Video & Caption Persistent Storage API
+// -----------------------------------------------------------------------------
+interface TriundMediaRecord {
+  videoUrl: string | null;
+  thumbnailUrl: string | null;
+  caption: string;
+  mimeType?: string;
+  fileSize?: number;
+  originalFilename?: string;
+  uploadedAt?: string;
+  updatedAt: string;
+}
+
+const ALLOWED_VIDEO_EXTENSIONS = new Set(['.mp4', '.mov', '.webm', '.m4v', '.ogg', '.ogv']);
+const ALLOWED_VIDEO_MIMES = new Set([
+  'video/mp4',
+  'video/quicktime',
+  'video/webm',
+  'video/x-m4v',
+  'video/ogg',
+  'application/octet-stream',
+]);
+
+const ALLOWED_IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+const ALLOWED_IMAGE_MIMES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
+function safeResolveInTriundDir(relativeOrFilename: string): string | null {
+  const cleanName = path.basename(relativeOrFilename);
+  if (!cleanName || cleanName === '.' || cleanName === '..' || cleanName.endsWith('.json')) {
+    return null;
+  }
+  const resolved = path.resolve(TRIUND_UPLOAD_DIR, cleanName);
+  if (!resolved.startsWith(TRIUND_UPLOAD_DIR + path.sep)) {
+    return null;
+  }
+  return resolved;
+}
+
+function safeUnlinkTriundFile(mediaUrl: string | null | undefined): void {
+  if (!mediaUrl || !mediaUrl.startsWith('/uploads/triund/')) return;
+  const resolved = safeResolveInTriundDir(mediaUrl);
+  if (!resolved) return;
+  try {
+    if (fs.existsSync(resolved)) {
+      fs.unlinkSync(resolved);
+    }
+  } catch (err) {
+    console.warn('Could not delete previous Triund media file:', err);
+  }
+}
+
+function readLocalTriundMetadata(): TriundMediaRecord | null {
+  try {
+    if (!fs.existsSync(TRIUND_METADATA_FILE)) return null;
+    const raw = fs.readFileSync(TRIUND_METADATA_FILE, 'utf-8');
+    const parsed = JSON.parse(raw) as Partial<TriundMediaRecord>;
+    return {
+      videoUrl: typeof parsed.videoUrl === 'string' && parsed.videoUrl ? parsed.videoUrl : null,
+      thumbnailUrl: typeof parsed.thumbnailUrl === 'string' && parsed.thumbnailUrl ? parsed.thumbnailUrl : null,
+      caption: typeof parsed.caption === 'string' ? parsed.caption : '',
+      mimeType: typeof parsed.mimeType === 'string' ? parsed.mimeType : undefined,
+      fileSize: typeof parsed.fileSize === 'number' ? parsed.fileSize : undefined,
+      originalFilename: typeof parsed.originalFilename === 'string' ? parsed.originalFilename : undefined,
+      uploadedAt: typeof parsed.uploadedAt === 'string' ? parsed.uploadedAt : undefined,
+      updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
+    };
+  } catch (err) {
+    console.warn('Error reading Triund metadata file:', err);
+    return null;
+  }
+}
+
+function writeLocalTriundMetadata(record: TriundMediaRecord): void {
+  fs.mkdirSync(TRIUND_UPLOAD_DIR, { recursive: true });
+  fs.writeFileSync(TRIUND_METADATA_FILE, JSON.stringify(record, null, 2), 'utf-8');
+}
+
+function verifyTriundAssetExists(urlPath: string | null | undefined): string | null {
+  if (!urlPath || !urlPath.startsWith('/uploads/triund/')) return null;
+  const resolved = safeResolveInTriundDir(urlPath);
+  if (!resolved || !fs.existsSync(resolved)) return null;
+  return urlPath;
+}
+
+const triundMulterStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    fs.mkdirSync(TRIUND_UPLOAD_DIR, { recursive: true });
+    cb(null, TRIUND_UPLOAD_DIR);
+  },
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const rand = crypto.randomBytes(6).toString('hex');
+    if (file.fieldname === 'video') {
+      const safeExt = ALLOWED_VIDEO_EXTENSIONS.has(ext) ? ext : '.mp4';
+      cb(null, `triund_video_${Date.now()}_${rand}${safeExt}`);
+    } else {
+      const safeExt = ALLOWED_IMAGE_EXTENSIONS.has(ext) ? ext : '.jpg';
+      cb(null, `triund_thumb_${Date.now()}_${rand}${safeExt}`);
+    }
+  },
+});
+
+const triundUpload = multer({
+  storage: triundMulterStorage,
+  limits: {
+    fileSize: 300 * 1024 * 1024, // 300 MB max video size
+    files: 2,
+  },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const mime = (file.mimetype || '').toLowerCase();
+    if (file.fieldname === 'video') {
+      if (ALLOWED_VIDEO_EXTENSIONS.has(ext) && (ALLOWED_VIDEO_MIMES.has(mime) || mime.startsWith('video/'))) {
+        return cb(null, true);
+      }
+      return cb(new Error('Please upload a supported video file (MP4, MOV, WebM, M4V, or OGG).'));
+    }
+    if (file.fieldname === 'thumbnail') {
+      if (ALLOWED_IMAGE_EXTENSIONS.has(ext) && ALLOWED_IMAGE_MIMES.has(mime)) {
+        return cb(null, true);
+      }
+      return cb(new Error('Thumbnail must be a JPG, PNG, or WebP image.'));
+    }
+    return cb(new Error('Unexpected upload field.'));
+  },
+});
+
+// Public GET: Retrieve current Triund video, thumbnail, and personal caption
+app.get('/api/triund/media', async (_req: Request, res: Response) => {
+  try {
+    let record = readLocalTriundMetadata();
+
+    // Optional fallback read from Firestore if local metadata is absent
+    if (!record && db) {
+      try {
+        const snap = await getDoc(doc(db, 'triund_media', 'featured'));
+        if (snap.exists()) {
+          const data = snap.data();
+          record = {
+            videoUrl: typeof data.videoUrl === 'string' ? data.videoUrl : null,
+            thumbnailUrl: typeof data.thumbnailUrl === 'string' ? data.thumbnailUrl : null,
+            caption: typeof data.caption === 'string' ? data.caption : '',
+            mimeType: typeof data.mimeType === 'string' ? data.mimeType : undefined,
+            fileSize: typeof data.fileSize === 'number' ? data.fileSize : undefined,
+            originalFilename: typeof data.originalFilename === 'string' ? data.originalFilename : undefined,
+            uploadedAt: typeof data.uploadedAt === 'string' ? data.uploadedAt : undefined,
+            updatedAt: typeof data.updatedAt === 'string' ? data.updatedAt : new Date().toISOString(),
+          };
+        }
+      } catch {
+        // Silently ignore if Firestore doc does not exist or rules not yet deployed
+      }
+    }
+
+    const validVideoUrl = verifyTriundAssetExists(record?.videoUrl);
+    const validThumbUrl = verifyTriundAssetExists(record?.thumbnailUrl);
+
+    return res.status(200).json({
+      success: true,
+      hasVideo: Boolean(validVideoUrl),
+      media: {
+        videoUrl: validVideoUrl,
+        thumbnailUrl: validThumbUrl,
+        caption: record?.caption || '',
+        mimeType: validVideoUrl ? record?.mimeType : undefined,
+        fileSize: validVideoUrl ? record?.fileSize : undefined,
+        originalFilename: validVideoUrl ? record?.originalFilename : undefined,
+        uploadedAt: validVideoUrl ? record?.uploadedAt : undefined,
+        updatedAt: record?.updatedAt || null,
+      },
+    });
+  } catch (err) {
+    console.error('Error loading Triund media:', err);
+    return res.status(200).json({
+      success: true,
+      hasVideo: false,
+      media: {
+        videoUrl: null,
+        thumbnailUrl: null,
+        caption: '',
+        updatedAt: null,
+      },
+    });
+  }
+});
+
+// Admin-only POST: Upload Triund video (with optional thumbnail & caption)
+app.post(
+  '/api/triund/upload-video',
+  requireOwnerAuthMiddleware,
+  (req: Request, res: Response) => {
+    const uploadHandler = triundUpload.fields([
+      { name: 'video', maxCount: 1 },
+      { name: 'thumbnail', maxCount: 1 },
+    ]);
+
+    uploadHandler(req, res, (err: unknown) => {
+      if (err) {
+        const message = err instanceof Error ? err.message : 'Video upload failed.';
+        return res.status(400).json({ success: false, error: message });
+      }
+
+      const files = req.files as Record<string, Express.Multer.File[]> | undefined;
+      const videoFile = files?.video?.[0];
+      const thumbFile = files?.thumbnail?.[0];
+
+      if (!videoFile) {
+        if (thumbFile) safeUnlinkTriundFile(`/uploads/triund/${thumbFile.filename}`);
+        return res.status(400).json({
+          success: false,
+          error: 'Please select a video file to upload.',
+        });
+      }
+
+      const existing = readLocalTriundMetadata();
+      const rawCaption = typeof req.body?.caption === 'string' ? req.body.caption.trim() : undefined;
+      const safeCaption =
+        rawCaption !== undefined ? rawCaption.slice(0, 1000) : existing?.caption || '';
+
+      const newVideoUrl = `/uploads/triund/${videoFile.filename}`;
+      const newThumbUrl = thumbFile
+        ? `/uploads/triund/${thumbFile.filename}`
+        : verifyTriundAssetExists(existing?.thumbnailUrl);
+
+      // Remove old video (and old thumbnail if replaced)
+      if (existing?.videoUrl && existing.videoUrl !== newVideoUrl) {
+        safeUnlinkTriundFile(existing.videoUrl);
+      }
+      if (thumbFile && existing?.thumbnailUrl && existing.thumbnailUrl !== newThumbUrl) {
+        safeUnlinkTriundFile(existing.thumbnailUrl);
+      }
+
+      const nowIso = new Date().toISOString();
+      const nextRecord: TriundMediaRecord = {
+        videoUrl: newVideoUrl,
+        thumbnailUrl: newThumbUrl,
+        caption: safeCaption,
+        mimeType: videoFile.mimetype || 'video/mp4',
+        fileSize: videoFile.size,
+        originalFilename: (videoFile.originalname || 'triund-video.mp4').slice(0, 256),
+        uploadedAt: nowIso,
+        updatedAt: nowIso,
+      };
+
+      try {
+        writeLocalTriundMetadata(nextRecord);
+      } catch (writeErr) {
+        console.error('Failed to save Triund metadata:', writeErr);
+        return res.status(500).json({
+          success: false,
+          error: 'Video uploaded but metadata could not be saved.',
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        hasVideo: true,
+        media: nextRecord,
+        message: 'Your Triund video has been saved persistently with love ♡',
+      });
+    });
+  }
+);
+
+// Admin-only POST: Upload or replace video thumbnail poster
+app.post(
+  '/api/triund/upload-thumbnail',
+  requireOwnerAuthMiddleware,
+  (req: Request, res: Response) => {
+    const uploadHandler = triundUpload.single('thumbnail');
+    uploadHandler(req, res, (err: unknown) => {
+      if (err) {
+        const message = err instanceof Error ? err.message : 'Thumbnail upload failed.';
+        return res.status(400).json({ success: false, error: message });
+      }
+
+      const thumbFile = req.file;
+      if (!thumbFile) {
+        return res.status(400).json({ success: false, error: 'Please select an image file.' });
+      }
+
+      const existing = readLocalTriundMetadata();
+      const newThumbUrl = `/uploads/triund/${thumbFile.filename}`;
+      if (existing?.thumbnailUrl && existing.thumbnailUrl !== newThumbUrl) {
+        safeUnlinkTriundFile(existing.thumbnailUrl);
+      }
+
+      const nextRecord: TriundMediaRecord = {
+        videoUrl: verifyTriundAssetExists(existing?.videoUrl),
+        thumbnailUrl: newThumbUrl,
+        caption: existing?.caption || '',
+        mimeType: existing?.mimeType,
+        fileSize: existing?.fileSize,
+        originalFilename: existing?.originalFilename,
+        uploadedAt: existing?.uploadedAt,
+        updatedAt: new Date().toISOString(),
+      };
+
+      writeLocalTriundMetadata(nextRecord);
+
+      return res.status(200).json({
+        success: true,
+        hasVideo: Boolean(nextRecord.videoUrl),
+        media: nextRecord,
+        message: 'Video thumbnail updated ♡',
+      });
+    });
+  }
+);
+
+// Admin-only PATCH: Update personal caption beneath the Triund video
+app.patch('/api/triund/caption', requireOwnerAuthMiddleware, (req: Request, res: Response) => {
+  const captionInput = typeof req.body?.caption === 'string' ? req.body.caption.trim() : '';
+  if (captionInput.length > 1000) {
+    return res.status(400).json({
+      success: false,
+      error: 'Caption must be 1000 characters or fewer.',
+    });
+  }
+
+  const existing = readLocalTriundMetadata();
+  const nextRecord: TriundMediaRecord = {
+    videoUrl: verifyTriundAssetExists(existing?.videoUrl),
+    thumbnailUrl: verifyTriundAssetExists(existing?.thumbnailUrl),
+    caption: captionInput,
+    mimeType: existing?.mimeType,
+    fileSize: existing?.fileSize,
+    originalFilename: existing?.originalFilename,
+    uploadedAt: existing?.uploadedAt,
+    updatedAt: new Date().toISOString(),
+  };
+
+  writeLocalTriundMetadata(nextRecord);
+
+  return res.status(200).json({
+    success: true,
+    hasVideo: Boolean(nextRecord.videoUrl),
+    media: nextRecord,
+    message: 'Personal caption saved ♡',
+  });
+});
+
+// Admin-only DELETE: Remove uploaded Triund video & return to "Video Coming Soon"
+app.delete('/api/triund/video', requireOwnerAuthMiddleware, (_req: Request, res: Response) => {
+  const existing = readLocalTriundMetadata();
+  if (existing?.videoUrl) safeUnlinkTriundFile(existing.videoUrl);
+  if (existing?.thumbnailUrl) safeUnlinkTriundFile(existing.thumbnailUrl);
+
+  const nextRecord: TriundMediaRecord = {
+    videoUrl: null,
+    thumbnailUrl: null,
+    caption: existing?.caption || '',
+    updatedAt: new Date().toISOString(),
+  };
+
+  writeLocalTriundMetadata(nextRecord);
+
+  return res.status(200).json({
+    success: true,
+    hasVideo: false,
+    media: nextRecord,
+    message: 'Video removed. Page restored to Video Coming Soon.',
+  });
+});
+
+// Get Owner Dashboard status, Firestore responses, and Trigger Email queue
+app.get('/api/owner/status', requireOwnerAuthMiddleware, async (_req: Request, res: Response) => {
   const config = getEmailConfig();
   const dispatches = inMemorySubmissions;
 
@@ -1232,10 +1700,7 @@ app.get('/api/owner/status', async (req: Request, res: Response) => {
 });
 
 // Trigger a diagnostic test email document in Firestore 'mail' collection
-app.post('/api/owner/test-email', async (req: Request, res: Response) => {
-  if (!verifyOwnerAuth(req)) {
-    return res.status(401).json({ success: false, error: 'Unauthorized.' });
-  }
+app.post('/api/owner/test-email', requireOwnerAuthMiddleware, async (_req: Request, res: Response) => {
 
   const config = getEmailConfig();
   const testTime = new Date().toLocaleString('en-US', {

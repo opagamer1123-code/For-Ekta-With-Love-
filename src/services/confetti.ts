@@ -1,20 +1,35 @@
 import confetti from 'canvas-confetti';
 
-const ROMANTIC_COLORS = [
-  '#A64D68', // Deep Rose
-  '#C96B85', // Soft Rose Pink
-  '#F8DCE5', // Blush Pink
-  '#D1496D', // Crimson Rose
-  '#E6A055', // Shimmer Gold
-  '#F3C68F', // Champagne Gold
-  '#FFF8ED', // Warm Cream
-  '#FFCCD8', // Light Blush
-  '#8E3E56', // Raspberry
+// Vibrant, joyful multi-colored romantic celebration palette
+const COLORFUL_HEART_PALETTE = [
+  '#FF1493', // Deep Pink
+  '#FF2A85', // Electric Rose
+  '#FF4D6D', // Neon Coral
+  '#F72585', // Radiant Magenta
+  '#B5179E', // Royal Orchid
+  '#7209B7', // Electric Violet
+  '#3A0CA3', // Deep Indigo
+  '#4CC9F0', // Sky Sparkle Cyan
+  '#06D6A0', // Mint Turquoise
+  '#FFD166', // Bright Sun Gold
+  '#FF9E00', // Warm Amber
+  '#E63946', // Vibrant Ruby Crimson
+  '#FFAFCC', // Cotton Candy Pink
+  '#FFF0F5', // Opal Pearl White
+];
+
+const ROMANTIC_GOLD_COLORS = [
+  '#F3C68F',
+  '#E6A055',
+  '#FFF8ED',
+  '#FFD166',
+  '#C96B85',
+  '#FF1493',
 ];
 
 /**
- * Triggers a multi-stage celebratory fireworks & heart confetti blast
- * across the viewport for Ekta when she clicks 'Yes' or sends her proposal response.
+ * Triggers a multi-stage celebratory colorful heart-shaped confetti blast
+ * across the viewport for Ekta when she clicks 'Yes' to the proposal.
  */
 export function fireProposalConfetti() {
   const heartPath =
@@ -29,46 +44,52 @@ export function fireProposalConfetti() {
     heartShape = 'circle';
   }
 
-  // Stage 1: Immediate Center Burst Explosion
+  // Stage 1: Immediate Central 360-degree colorful heart blast explosion
   confetti({
-    particleCount: 90,
-    spread: 110,
-    origin: { y: 0.55, x: 0.5 },
-    colors: ROMANTIC_COLORS,
-    shapes: [heartShape, 'circle'],
-    scalar: 1.4,
-    ticks: 240,
+    particleCount: 120,
+    spread: 120,
+    origin: { y: 0.52, x: 0.5 },
+    colors: COLORFUL_HEART_PALETTE,
+    shapes: [heartShape, heartShape, 'circle'],
+    scalar: 1.45,
+    ticks: 260,
     gravity: 0.85,
+    startVelocity: 35,
   });
 
-  // Stage 2: Synchronized Left & Right celebratory cannons
+  // Stage 2: Dual Crossfire Corner Cannons (Bottom-Left and Bottom-Right)
   setTimeout(() => {
+    // Left Cannon
     confetti({
-      particleCount: 60,
+      particleCount: 75,
       angle: 60,
       spread: 75,
-      origin: { x: 0.05, y: 0.75 },
-      colors: ROMANTIC_COLORS,
-      shapes: [heartShape, 'circle'],
-      scalar: 1.25,
-      ticks: 240,
+      origin: { x: 0.04, y: 0.82 },
+      colors: COLORFUL_HEART_PALETTE,
+      shapes: [heartShape, heartShape, 'circle'],
+      scalar: 1.35,
+      ticks: 260,
       gravity: 0.8,
+      startVelocity: 42,
     });
+
+    // Right Cannon
     confetti({
-      particleCount: 60,
+      particleCount: 75,
       angle: 120,
       spread: 75,
-      origin: { x: 0.95, y: 0.75 },
-      colors: ROMANTIC_COLORS,
-      shapes: [heartShape, 'circle'],
-      scalar: 1.25,
-      ticks: 240,
+      origin: { x: 0.96, y: 0.82 },
+      colors: COLORFUL_HEART_PALETTE,
+      shapes: [heartShape, heartShape, 'circle'],
+      scalar: 1.35,
+      ticks: 260,
       gravity: 0.8,
+      startVelocity: 42,
     });
   }, 220);
 
-  // Stage 3: Gentle romantic raining shimmer for 3 seconds
-  const end = Date.now() + 3000;
+  // Stage 3: Top Cascade of shimmering colorful hearts (3.2 seconds)
+  const end = Date.now() + 3200;
   const interval: ReturnType<typeof setInterval> = setInterval(() => {
     if (Date.now() > end) {
       clearInterval(interval);
@@ -76,20 +97,20 @@ export function fireProposalConfetti() {
     }
 
     confetti({
-      particleCount: 16,
-      startVelocity: 25,
+      particleCount: 18,
+      startVelocity: 26,
       spread: 360,
-      ticks: 180,
+      ticks: 200,
       origin: {
         x: Math.random() * 0.8 + 0.1,
-        y: Math.random() * 0.4 + 0.1,
+        y: Math.random() * 0.4 + 0.08,
       },
-      colors: ROMANTIC_COLORS,
-      shapes: [heartShape, 'circle'],
-      scalar: 1.15,
-      gravity: 0.6,
+      colors: COLORFUL_HEART_PALETTE,
+      shapes: [heartShape, heartShape, 'circle'],
+      scalar: 1.25,
+      gravity: 0.65,
     });
-  }, 220);
+  }, 240);
 }
 
 /**
@@ -111,11 +132,11 @@ export function fireDiaryCompletionConfetti() {
 
   // Stage 1: Left and Right angled corner fountains
   confetti({
-    particleCount: 45,
+    particleCount: 50,
     angle: 60,
-    spread: 65,
+    spread: 68,
     origin: { x: 0.08, y: 0.88 },
-    colors: ROMANTIC_COLORS,
+    colors: COLORFUL_HEART_PALETTE,
     shapes: [heartShape, 'circle'],
     scalar: 1.25,
     ticks: 240,
@@ -123,11 +144,11 @@ export function fireDiaryCompletionConfetti() {
   });
 
   confetti({
-    particleCount: 45,
+    particleCount: 50,
     angle: 120,
-    spread: 65,
+    spread: 68,
     origin: { x: 0.92, y: 0.88 },
-    colors: ROMANTIC_COLORS,
+    colors: COLORFUL_HEART_PALETTE,
     shapes: [heartShape, 'circle'],
     scalar: 1.25,
     ticks: 240,
@@ -137,10 +158,10 @@ export function fireDiaryCompletionConfetti() {
   // Stage 2: Central golden star and rose shimmer bloom
   setTimeout(() => {
     confetti({
-      particleCount: 65,
+      particleCount: 75,
       spread: 95,
       origin: { x: 0.5, y: 0.65 },
-      colors: ['#F3C68F', '#E6A055', '#FFF8ED', '#C96B85', '#A64D68'],
+      colors: ROMANTIC_GOLD_COLORS,
       shapes: [heartShape, 'circle'],
       scalar: 1.35,
       ticks: 240,
@@ -151,12 +172,12 @@ export function fireDiaryCompletionConfetti() {
   // Stage 3: Gentle romantic floating cascade
   setTimeout(() => {
     confetti({
-      particleCount: 30,
+      particleCount: 35,
       spread: 120,
       origin: { x: 0.5, y: 0.35 },
-      colors: ROMANTIC_COLORS,
+      colors: COLORFUL_HEART_PALETTE,
       shapes: [heartShape, 'circle'],
-      scalar: 1.1,
+      scalar: 1.15,
       ticks: 220,
       gravity: 0.65,
     });

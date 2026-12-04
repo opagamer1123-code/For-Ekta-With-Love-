@@ -26,7 +26,7 @@ export const authoritativeStoryChapters: AuthoritativeChapter[] = [
   {
     id: 1,
     chapterNumber: 1,
-    totalChapters: 10,
+    totalChapters: 9,
     title: "The Beginning",
     subtitle: "Sixth standard & best friends in seventh",
     paragraphs: [
@@ -37,7 +37,7 @@ export const authoritativeStoryChapters: AuthoritativeChapter[] = [
   {
     id: 2,
     chapterNumber: 2,
-    totalChapters: 10,
+    totalChapters: 9,
     title: "The Feelings Kept Hidden",
     subtitle: "Fear of losing friendship & late-night chats",
     paragraphs: [
@@ -49,7 +49,7 @@ export const authoritativeStoryChapters: AuthoritativeChapter[] = [
   {
     id: 3,
     chapterNumber: 3,
-    totalChapters: 10,
+    totalChapters: 9,
     title: "When Everything Started to Change",
     subtitle: "October 2025 & fading conversations",
     paragraphs: [
@@ -60,7 +60,7 @@ export const authoritativeStoryChapters: AuthoritativeChapter[] = [
   {
     id: 4,
     chapterNumber: 4,
-    totalChapters: 10,
+    totalChapters: 9,
     title: "Finding Faith in Solitude",
     subtitle: "Visiting temples and holding onto prayers",
     paragraphs: [
@@ -71,17 +71,7 @@ export const authoritativeStoryChapters: AuthoritativeChapter[] = [
   {
     id: 5,
     chapterNumber: 5,
-    totalChapters: 10,
-    title: "Words Spoken in Prayer",
-    subtitle: "Ki meri prarthana kuch is prakaar hai…",
-    paragraphs: [
-      "And he wants to say to God, “Ki meri prarthana kuch is prakaar hai ki jis din meri prarthana poori hogi, us din main apni prarthana ko saath lekar aaunga, taaki tumhe dikha sakun ki maine tumse kya maanga tha.”"
-    ]
-  },
-  {
-    id: 6,
-    chapterNumber: 6,
-    totalChapters: 10,
+    totalChapters: 9,
     title: "The Boy Behind the Story",
     subtitle: "The revelation & Baby Doll",
     paragraphs: [
@@ -95,9 +85,9 @@ export const authoritativeStoryChapters: AuthoritativeChapter[] = [
     ]
   },
   {
-    id: 7,
-    chapterNumber: 7,
-    totalChapters: 10,
+    id: 6,
+    chapterNumber: 6,
+    totalChapters: 9,
     title: "A Dream Carried for Years",
     subtitle: "Marrying you, and only you",
     paragraphs: [
@@ -106,9 +96,9 @@ export const authoritativeStoryChapters: AuthoritativeChapter[] = [
     ]
   },
   {
-    id: 8,
-    chapterNumber: 8,
-    totalChapters: 10,
+    id: 7,
+    chapterNumber: 7,
+    totalChapters: 9,
     title: "If Looks Matter",
     subtitle: "Treating you like a goddess",
     paragraphs: [
@@ -118,9 +108,9 @@ export const authoritativeStoryChapters: AuthoritativeChapter[] = [
     ]
   },
   {
-    id: 9,
-    chapterNumber: 9,
-    totalChapters: 10,
+    id: 8,
+    chapterNumber: 8,
+    totalChapters: 9,
     title: "Whatever Your Heart Decides",
     subtitle: "Mahadev waited for ages, and I will wait for you",
     paragraphs: [
@@ -131,9 +121,9 @@ export const authoritativeStoryChapters: AuthoritativeChapter[] = [
     ]
   },
   {
-    id: 10,
-    chapterNumber: 10,
-    totalChapters: 10,
+    id: 9,
+    chapterNumber: 9,
+    totalChapters: 9,
     title: "The Name in My Heart",
     subtitle: "The conclusion of a 10-year love",
     paragraphs: [

@@ -140,36 +140,25 @@ export const CustomVideoProgressBar: React.FC<CustomVideoProgressBarProps> = ({
   const isDark = theme === 'dark';
   const isGlass = theme === 'glass';
 
-  // Container styling
+  // Container styling — transparent floating overlay over video
   const containerClasses = isDark
-    ? 'bg-black/60 backdrop-blur-md border border-white/15 text-white shadow-xl'
+    ? 'bg-transparent border-0 text-white shadow-none px-0 py-0'
     : isGlass
-    ? 'bg-white/80 backdrop-blur-md border border-[#F8DCE5] text-[#4A1D2B] shadow-md'
-    : 'bg-[#FFFDF9]/95 border border-[#F8DCE5] text-[#4A1D2B] shadow-sm';
+    ? 'bg-transparent border-0 text-[#4A1D2B] shadow-none px-0 py-0'
+    : 'bg-transparent border-0 text-[#4A1D2B] shadow-none px-0 py-0';
 
-  // Track background
-  const trackBgClass = isDark
-    ? 'bg-white/20'
-    : 'bg-[#F8DCE5]/80';
+  // Fully transparent track line — completely invisible
+  const trackBgClass = 'bg-transparent';
 
-  // Buffered background
-  const bufferedBgClass = isDark
-    ? 'bg-white/35'
-    : 'bg-[#E2A9B8]/40';
+  // Buffered background — completely invisible
+  const bufferedBgClass = 'bg-transparent';
 
-  // Progress fill gradient
-  const progressFillGradient = isDark
-    ? 'bg-gradient-to-r from-[#E2556E] via-[#F8A4B8] to-[#FFD166]'
-    : 'bg-gradient-to-r from-[#A64D68] via-[#D99AA5] to-[#C7A66A]';
-
-  // Thumb glow & border
-  const thumbClasses = isDark
-    ? 'bg-white border-2 border-[#E2556E] shadow-[0_0_10px_rgba(226,85,110,0.8)]'
-    : 'bg-[#FFFDF9] border-2 border-[#A64D68] shadow-[0_0_8px_rgba(199,166,106,0.7)]';
+  // Progress fill gradient — completely invisible
+  const progressFillGradient = 'bg-transparent';
 
   return (
     <div
-      className={`custom-video-progress-bar rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2 select-none flex items-center gap-2.5 ${containerClasses} ${className}`}
+      className={`custom-video-progress-bar rounded-xl select-none flex items-center gap-2 sm:gap-2.5 ${containerClasses} ${className}`}
       onClick={(e) => e.stopPropagation()}
     >
       {/* Play / Pause Toggle Button */}
@@ -182,7 +171,7 @@ export const CustomVideoProgressBar: React.FC<CustomVideoProgressBarProps> = ({
           }}
           className={`shrink-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
             isDark
-              ? 'bg-white/15 hover:bg-white/30 text-white'
+              ? 'bg-black/30 hover:bg-black/50 text-white border border-white/20 backdrop-blur-xs'
               : 'bg-[#F8DCE5]/60 hover:bg-[#F8DCE5] text-[#A64D68]'
           }`}
           title={isPlaying ? 'Pause video' : 'Play video'}
@@ -212,14 +201,14 @@ export const CustomVideoProgressBar: React.FC<CustomVideoProgressBarProps> = ({
           </div>
         )}
 
-        {/* The Hit-Area and Progress Bar Track */}
+        {/* The Hit-Area and Fully Transparent Progress Track */}
         <div
           ref={trackRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerLeave={handlePointerLeave}
-          className="relative w-full h-2 sm:h-2.5 flex items-center cursor-pointer touch-none"
+          className="relative w-full h-3 sm:h-3.5 flex items-center cursor-pointer touch-none bg-transparent"
           role="slider"
           aria-label="Video playback progress"
           aria-valuemin={0}
@@ -240,36 +229,37 @@ export const CustomVideoProgressBar: React.FC<CustomVideoProgressBarProps> = ({
             }
           }}
         >
-          {/* Base Track */}
-          <div
-            className={`absolute inset-x-0 h-1.5 sm:h-2 rounded-full overflow-hidden transition-all group-hover:h-2 sm:group-hover:h-2.5 ${trackBgClass}`}
-          >
-            {/* Buffered Bar */}
-            {bufferedPct > 0 && (
-              <div
-                className={`absolute left-0 top-0 bottom-0 rounded-full transition-all duration-300 ${bufferedBgClass}`}
-                style={{ width: `${bufferedPct}%` }}
-              />
-            )}
+          {/* Fully Transparent Track Space (Zero Line ahead of the dot) */}
+          <div className="absolute inset-x-0 h-1 bg-transparent pointer-events-none" />
 
-            {/* Filled Progress Bar */}
+          {/* Soft, Fading Pink Glow Trail Behind the Moving Dot */}
+          {progressPct > 0 && (
             <div
-              className={`absolute left-0 top-0 bottom-0 rounded-full transition-[width] duration-75 ${progressFillGradient}`}
-              style={{ width: `${progressPct}%` }}
+              className="absolute left-0 top-1/2 -translate-y-1/2 h-[1.5px] sm:h-[2px] rounded-full pointer-events-none transition-[width] duration-75"
+              style={{
+                width: `${progressPct}%`,
+                background: isDark
+                  ? 'linear-gradient(90deg, rgba(226, 85, 110, 0.02) 0%, rgba(248, 164, 184, 0.28) 60%, rgba(226, 85, 110, 0.7) 100%)'
+                  : 'linear-gradient(90deg, rgba(166, 77, 104, 0.02) 0%, rgba(217, 154, 165, 0.3) 60%, rgba(166, 77, 104, 0.7) 100%)',
+                boxShadow: isDark
+                  ? '0 0 8px rgba(226, 85, 110, 0.45), 0 0 2px rgba(248, 164, 184, 0.3)'
+                  : '0 0 6px rgba(166, 77, 104, 0.35)',
+              }}
             />
-          </div>
+          )}
 
-          {/* Scrub Thumb / Glow Indicator */}
+          {/* Only the Very Small Moving Dot */}
           <div
-            className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full pointer-events-none transition-transform duration-100 ${thumbClasses} ${
-              isScrubbing ? 'scale-125' : 'group-hover:scale-115'
+            className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 pointer-events-none transition-transform duration-100 flex items-center justify-center ${
+              isScrubbing ? 'scale-125' : ''
             }`}
             style={{ left: `${progressPct}%` }}
           >
-            {/* Center dot */}
             <div
-              className={`w-1.5 h-1.5 rounded-full absolute inset-0 m-auto ${
-                isDark ? 'bg-[#E2556E]' : 'bg-[#A64D68]'
+              className={`w-1.5 h-1.5 rounded-full transition-all ${
+                isDark
+                  ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.95),0_0_4px_rgba(226,85,110,0.85)]'
+                  : 'bg-[#A64D68] shadow-[0_0_6px_rgba(166,77,104,0.9),0_0_2px_#FFF]'
               }`}
             />
           </div>

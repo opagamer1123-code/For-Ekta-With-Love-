@@ -40,7 +40,7 @@ export function CurvedPaperSheet<T = BookChapterData>({
 
   return (
     <div
-      className="absolute inset-0 z-30 pointer-events-none rounded-3xl select-none overflow-visible"
+      className="absolute inset-0 z-30 pointer-events-none rounded-3xl select-none overflow-hidden"
       style={{
         perspective: '1600px',
         WebkitPerspective: '1600px',

@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { Heart, Sparkles, X } from 'lucide-react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { createPortal } from 'react-dom';
+import { Heart, Sparkles, X, RefreshCw } from 'lucide-react';
 
 interface HeartConfettiCelebrationProps {
   onDismiss: () => void;
@@ -26,28 +27,149 @@ interface ConfettiPiece {
   swaySpeed: number;
   swayDist: number;
   swayOffset: number;
+  isBuoyant?: boolean;
 }
 
-const ROMANTIC_PALETTE = [
-  '#A64D68', // Deep Rose
-  '#C96B85', // Soft Rose Pink
-  '#F8DCE5', // Blush Pink
-  '#8E3E56', // Raspberry Rose
-  '#E28FA4', // Pastel Rose
-  '#D1496D', // Crimson Rose
+// Rich, vibrant, multi-colored romantic celebration palette
+const COLORFUL_HEART_PALETTE = [
+  '#FF1493', // Deep Pink
+  '#FF2A85', // Electric Rose
+  '#FF4D6D', // Neon Coral
+  '#F72585', // Radiant Magenta
+  '#B5179E', // Royal Orchid
+  '#7209B7', // Electric Violet
+  '#3A0CA3', // Deep Indigo
+  '#4CC9F0', // Sky Sparkle Cyan
+  '#06D6A0', // Mint Turquoise
+  '#FFD166', // Bright Sun Gold
+  '#FF9E00', // Warm Amber
+  '#E63946', // Vibrant Ruby Crimson
+  '#FFAFCC', // Cotton Candy Pink
+  '#FFF0F5', // Opal Pearl White
   '#F3C68F', // Champagne Gold
-  '#FFF8ED', // Warm Cream
-  '#FFCCD8', // Light Blush
-  '#E6A055', // Shimmer Gold
-  '#B84A6E', // Ruby Rose
 ];
 
 export const HeartConfettiCelebration: React.FC<HeartConfettiCelebrationProps> = ({
   onDismiss,
   title = 'She Said Yes! ♡',
-  subtitle = 'A shower of love for Ekta ✨',
+  subtitle = 'A colorful heart confetti blast for Ekta ✨',
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const piecesRef = useRef<ConfettiPiece[]>([]);
+  const animFrameRef = useRef<number | null>(null);
+  const startTimeRef = useRef<number>(performance.now());
+  const onDismissRef = useRef(onDismiss);
+  onDismissRef.current = onDismiss;
+  const lastProgressRef = useRef<number>(100);
+  const [progress, setProgress] = useState<number>(100);
+
+  // Initialize or re-blast colorful heart confetti
+  const spawnConfettiBlast = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const width = canvas.width;
+    const height = canvas.height;
+    const isMobile = width < 640;
+
+    // Optimized particle count: 110-150 on mobile, 220-300 on desktop for 60fps
+    const totalCount = isMobile
+      ? Math.min(140, Math.max(90, Math.floor(width / 3.8)))
+      : Math.min(280, Math.max(180, Math.floor(width / 4.2)));
+
+    const newPieces: ConfettiPiece[] = [];
+    const centerX = width * 0.5;
+    const centerY = height * 0.45;
+
+    for (let i = 0; i < totalCount; i++) {
+      let x = centerX;
+      let y = centerY;
+      let vx = 0;
+      let vy = 0;
+      let isBuoyant = false;
+
+      // Distribution:
+      // 50% Center 360-degree explosion
+      // 20% Bottom-Left cannon shooting diagonally up-right
+      // 20% Bottom-Right cannon shooting diagonally up-left
+      // 10% Buoyant upward-floating ambient hearts
+      const blastType = i / totalCount;
+
+      if (blastType < 0.5) {
+        // Center radial explosion
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 15 + 6;
+        x = centerX + (Math.random() - 0.5) * 40;
+        y = centerY + (Math.random() - 0.5) * 40;
+        vx = Math.cos(angle) * speed;
+        vy = Math.sin(angle) * speed - (Math.random() * 8 + 3);
+      } else if (blastType < 0.7) {
+        // Bottom-left corner cannon
+        const angle = -Math.PI * (0.2 + Math.random() * 0.25); // -36° to -81°
+        const speed = Math.random() * 18 + 10;
+        x = width * 0.05 + Math.random() * 30;
+        y = height * 0.85 + Math.random() * 40;
+        vx = Math.cos(angle) * speed;
+        vy = Math.sin(angle) * speed;
+      } else if (blastType < 0.9) {
+        // Bottom-right corner cannon
+        const angle = -Math.PI * (0.55 + Math.random() * 0.25); // -99° to -144°
+        const speed = Math.random() * 18 + 10;
+        x = width * 0.95 - Math.random() * 30;
+        y = height * 0.85 + Math.random() * 40;
+        vx = Math.cos(angle) * speed;
+        vy = Math.sin(angle) * speed;
+      } else {
+        // Buoyant ambient hearts rising from bottom
+        isBuoyant = true;
+        x = Math.random() * width;
+        y = height + Math.random() * 40;
+        vx = (Math.random() - 0.5) * 2;
+        vy = -(Math.random() * 2.5 + 1.2);
+      }
+
+      // Shape: 88% Heart, 8% Star, 4% Sparkle Circle
+      const randShape = Math.random();
+      const shape: 'heart' | 'star' | 'circle' =
+        randShape < 0.88 ? 'heart' : randShape < 0.96 ? 'star' : 'circle';
+
+      const color = COLORFUL_HEART_PALETTE[Math.floor(Math.random() * COLORFUL_HEART_PALETTE.length)];
+      const size =
+        shape === 'heart'
+          ? Math.random() * 16 + 12 // 12px to 28px colorful hearts
+          : Math.random() * 10 + 6;
+
+      newPieces.push({
+        x,
+        y,
+        vx,
+        vy,
+        size,
+        color,
+        shape,
+        isGlitter: Math.random() < 0.35,
+        rotX: Math.random() * Math.PI * 2,
+        rotY: Math.random() * Math.PI * 2,
+        rotZ: Math.random() * Math.PI * 2,
+        vRotX: (Math.random() - 0.5) * 0.16,
+        vRotY: (Math.random() - 0.5) * 0.18,
+        vRotZ: (Math.random() - 0.5) * 0.12,
+        opacity: Math.random() * 0.15 + 0.85,
+        swaySpeed: Math.random() * 0.04 + 0.02,
+        swayDist: Math.random() * 3.2 + 1.4,
+        swayOffset: Math.random() * Math.PI * 2,
+        isBuoyant,
+      });
+    }
+
+    piecesRef.current = newPieces;
+    startTimeRef.current = performance.now();
+  }, []);
+
+  // Handle Blast Again button click
+  const handleBlastAgain = () => {
+    spawnConfettiBlast();
+    setProgress(100);
+  };
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -65,80 +187,28 @@ export const HeartConfettiCelebration: React.FC<HeartConfettiCelebrationProps> =
     };
     window.addEventListener('resize', handleResize);
 
-    // Scale particle count: 70-100 on mobile (<640px) for silky smooth 60fps, 180-260 on PC/TV
-    const isMobile = width < 640;
-    const count = isMobile
-      ? Math.min(95, Math.max(65, Math.floor(width / 5.2)))
-      : Math.min(260, Math.max(160, Math.floor(width / 5.5)));
-    const pieces: ConfettiPiece[] = [];
+    spawnConfettiBlast();
 
-    const centerX = width / 2;
-    const centerY = height * 0.48;
-
-    for (let i = 0; i < count; i++) {
-      // 65% initial radial explosion from center, 35% raining from above
-      const isBurst = i < count * 0.65;
-      const angle = Math.random() * Math.PI * 2;
-      // High initial velocity for the explosion pop
-      const burstSpeed = Math.random() * 14 + 6;
-
-      const x = isBurst ? centerX + (Math.random() - 0.5) * 40 : Math.random() * width;
-      const y = isBurst ? centerY + (Math.random() - 0.5) * 40 : -Math.random() * (height * 0.6) - 20;
-
-      const vx = isBurst
-        ? Math.cos(angle) * burstSpeed * (0.8 + Math.random() * 0.6)
-        : (Math.random() - 0.5) * 3;
-
-      const vy = isBurst
-        ? Math.sin(angle) * burstSpeed * (0.8 + Math.random() * 0.6) - (Math.random() * 9 + 4)
-        : Math.random() * 2.8 + 2;
-
-      // Shapes: 70% hearts, 20% stars, 10% gold sparkles
-      const shapeRand = Math.random();
-      const shape: 'heart' | 'star' | 'circle' =
-        shapeRand < 0.72 ? 'heart' : shapeRand < 0.9 ? 'star' : 'circle';
-
-      pieces.push({
-        x,
-        y,
-        vx,
-        vy,
-        size: shape === 'heart' ? Math.random() * 15 + 11 : Math.random() * 10 + 6,
-        color: ROMANTIC_PALETTE[Math.floor(Math.random() * ROMANTIC_PALETTE.length)],
-        shape,
-        isGlitter: Math.random() < 0.28,
-        rotX: Math.random() * Math.PI * 2,
-        rotY: Math.random() * Math.PI * 2,
-        rotZ: Math.random() * Math.PI * 2,
-        vRotX: (Math.random() - 0.5) * 0.18,
-        vRotY: (Math.random() - 0.5) * 0.2,
-        vRotZ: (Math.random() - 0.5) * 0.12,
-        opacity: Math.random() * 0.15 + 0.85,
-        swaySpeed: Math.random() * 0.04 + 0.018,
-        swayDist: Math.random() * 2.8 + 1.2,
-        swayOffset: Math.random() * Math.PI * 2,
-      });
-    }
-
-    let animationId: number;
-    const startTime = performance.now();
-
-    // High-precision smooth heart drawing routine
-    const drawHeart = (ctx: CanvasRenderingContext2D, size: number) => {
-      ctx.beginPath();
-      const topCurveHeight = size * 0.32;
-      ctx.moveTo(0, topCurveHeight);
-      ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
-      ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) * 0.55, 0, size * 0.88, 0, size);
-      ctx.bezierCurveTo(0, size * 0.88, size / 2, (size + topCurveHeight) * 0.55, size / 2, topCurveHeight);
-      ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
-      ctx.closePath();
-      ctx.fill();
+    // High-precision romantic curved heart vector renderer
+    const drawHeart = (c: CanvasRenderingContext2D, size: number) => {
+      c.beginPath();
+      const topY = size * 0.28;
+      c.moveTo(0, topY);
+      // Left top curved lobe
+      c.bezierCurveTo(0, -size * 0.22, -size * 0.54, -size * 0.22, -size * 0.54, topY);
+      // Left bottom taper to tip
+      c.bezierCurveTo(-size * 0.54, size * 0.65, -size * 0.08, size * 0.9, 0, size * 1.05);
+      // Right bottom taper to tip
+      c.bezierCurveTo(size * 0.08, size * 0.9, size * 0.54, size * 0.65, size * 0.54, topY);
+      // Right top curved lobe
+      c.bezierCurveTo(size * 0.54, -size * 0.22, 0, -size * 0.22, 0, topY);
+      c.closePath();
+      c.fill();
     };
 
     // Five-point star drawing routine for glitter sparkles
-    const drawStar = (ctx: CanvasRenderingContext2D, size: number) => {
-      ctx.beginPath();
+    const drawStar = (c: CanvasRenderingContext2D, size: number) => {
+      c.beginPath();
       const spikes = 5;
       const outerRadius = size * 0.7;
       const innerRadius = size * 0.32;
@@ -147,49 +217,69 @@ export const HeartConfettiCelebration: React.FC<HeartConfettiCelebrationProps> =
       let y = 0;
       const step = Math.PI / spikes;
 
-      ctx.moveTo(0, -outerRadius);
+      c.moveTo(0, -outerRadius);
       for (let i = 0; i < spikes; i++) {
         x = Math.cos(rot) * outerRadius;
         y = Math.sin(rot) * outerRadius;
-        ctx.lineTo(x, y);
+        c.lineTo(x, y);
         rot += step;
 
         x = Math.cos(rot) * innerRadius;
         y = Math.sin(rot) * innerRadius;
-        ctx.lineTo(x, y);
+        c.lineTo(x, y);
         rot += step;
       }
-      ctx.lineTo(0, -outerRadius);
-      ctx.closePath();
-      ctx.fill();
+      c.lineTo(0, -outerRadius);
+      c.closePath();
+      c.fill();
     };
 
+    const TOTAL_DURATION_SEC = 8.0;
+
     const render = (now: number) => {
-      const elapsed = (now - startTime) / 1000;
+      const elapsed = (now - startTimeRef.current) / 1000;
       ctx.clearRect(0, 0, width, height);
 
-      // Fade out gently after 6 seconds, complete at 7.5 seconds
-      const globalAlpha = elapsed > 5.8 ? Math.max(0, 1 - (elapsed - 5.8) / 1.7) : 1;
+      // Update remaining progress bar only when integer value changes
+      const remainingRatio = Math.max(0, 1 - elapsed / TOTAL_DURATION_SEC);
+      const nextProgress = Math.round(remainingRatio * 100);
+      if (nextProgress !== lastProgressRef.current) {
+        lastProgressRef.current = nextProgress;
+        setProgress(nextProgress);
+      }
+
+      // Global fade out during last 1.8 seconds
+      const fadeStart = TOTAL_DURATION_SEC - 1.8;
+      const globalAlpha = elapsed > fadeStart ? Math.max(0, 1 - (elapsed - fadeStart) / 1.8) : 1;
+
+      const pieces = piecesRef.current;
 
       for (let i = 0; i < pieces.length; i++) {
         const p = pieces[i];
 
-        // Physics updates
-        p.vy += 0.14; // Soft romantic gravity
-        p.vx *= 0.982; // Air drag
-        p.vy *= 0.982;
-        p.vy = Math.min(p.vy, 4.2); // Terminal flutter velocity
+        if (p.isBuoyant) {
+          // Buoyant ambient hearts drift upwards
+          p.vy *= 0.99;
+          p.x += p.vx + Math.sin(now * 0.003 * p.swaySpeed + p.swayOffset) * p.swayDist;
+          p.y += p.vy;
+        } else {
+          // Falling / exploding confetti physics
+          p.vy += 0.15; // Soft gentle gravity
+          p.vx *= 0.982; // Air friction
+          p.vy *= 0.982;
+          p.vy = Math.min(p.vy, 4.2); // Terminal flutter velocity
 
-        // Horizontal sinusoidal paper flutter
-        p.x += p.vx + Math.sin(now * 0.003 * p.swaySpeed + p.swayOffset) * p.swayDist;
-        p.y += p.vy;
+          // Horizontal fluttering sway
+          p.x += p.vx + Math.sin(now * 0.003 * p.swaySpeed + p.swayOffset) * p.swayDist;
+          p.y += p.vy;
+        }
 
-        // 3D rotations
+        // 3D rotations for tumbling effect
         p.rotX += p.vRotX;
         p.rotY += p.vRotY;
         p.rotZ += p.vRotZ;
 
-        // 3D scale projections to simulate paper tumbling
+        // 3D projection scaling
         const scaleX = Math.cos(p.rotY);
         const scaleY = Math.cos(p.rotX);
 
@@ -201,6 +291,7 @@ export const HeartConfettiCelebration: React.FC<HeartConfettiCelebrationProps> =
         ctx.globalAlpha = p.opacity * globalAlpha * Math.abs(scaleX * scaleY * 0.45 + 0.55);
         ctx.fillStyle = p.color;
 
+        // Draw shape
         if (p.shape === 'heart') {
           drawHeart(ctx, p.size);
         } else if (p.shape === 'star') {
@@ -211,73 +302,107 @@ export const HeartConfettiCelebration: React.FC<HeartConfettiCelebrationProps> =
           ctx.fill();
         }
 
-        // Add subtle gold highlight / sheen if glitter piece
-        if (p.isGlitter && Math.abs(scaleX) > 0.35) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        // Specular metallic sheen / glossy highlight when facing viewer
+        if (p.isGlitter && Math.abs(scaleX) > 0.4) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
           ctx.beginPath();
-          ctx.arc(-p.size * 0.15, p.size * 0.3, p.size * 0.2, 0, Math.PI * 2);
+          ctx.arc(-p.size * 0.14, p.size * 0.28, p.size * 0.18, 0, Math.PI * 2);
           ctx.fill();
         }
 
         ctx.restore();
 
-        // Continuous shower respawn from the top during the first 5 seconds
-        if (p.y > height + 35 && elapsed < 5.0) {
+        // Continuous shower respawn during active celebration window (first 5.5s)
+        if (!p.isBuoyant && p.y > height + 35 && elapsed < 5.5) {
           p.y = -25 - Math.random() * 30;
           p.x = Math.random() * width;
-          p.vy = Math.random() * 2.4 + 1.8;
-          p.vx = (Math.random() - 0.5) * 2.2;
+          p.vy = Math.random() * 2.2 + 1.8;
+          p.vx = (Math.random() - 0.5) * 2.4;
+          // Randomize color again on respawn for vibrant variety
+          p.color = COLORFUL_HEART_PALETTE[Math.floor(Math.random() * COLORFUL_HEART_PALETTE.length)];
         }
       }
 
-      if (elapsed < 7.5 && globalAlpha > 0.01) {
-        animationId = requestAnimationFrame(render);
+      if (elapsed < TOTAL_DURATION_SEC && globalAlpha > 0.01) {
+        animFrameRef.current = requestAnimationFrame(render);
       } else {
-        onDismiss();
+        onDismissRef.current();
       }
     };
 
-    animationId = requestAnimationFrame(render);
+    animFrameRef.current = requestAnimationFrame(render);
 
     return () => {
-      cancelAnimationFrame(animationId);
+      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
       window.removeEventListener('resize', handleResize);
     };
-  }, [onDismiss]);
+  }, [spawnConfettiBlast]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 pointer-events-none flex flex-col items-center justify-between overflow-hidden"
-      aria-label="Heart-shaped confetti celebration overlay"
+      className="fixed inset-0 z-[9998] pointer-events-none flex flex-col items-center justify-between overflow-hidden"
+      aria-label="Colorful heart-shaped confetti celebration overlay"
       role="status"
     >
-      {/* Background Heart Shower Canvas */}
+      {/* Full Viewport Canvas */}
       <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" />
 
-      {/* Floating Celebratory Banner */}
-      <div className="relative z-10 mt-14 sm:mt-16 pointer-events-auto animate-[celebrateBannerIn_0.7s_cubic-bezier(0.16,1,0.3,1)_both]">
-        <div className="bg-[#FFFDF9]/95 backdrop-blur-md border-2 border-[#A64D68]/30 shadow-[0_12px_36px_rgba(166,77,104,0.28)] rounded-full px-6 sm:px-8 py-3 flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-[#A64D68] text-white flex items-center justify-center shadow-xs">
-            <Heart className="w-4 h-4 fill-white animate-pulse" />
+      {/* Celebratory Floating Glass Banner */}
+      <div className="relative z-10 mt-14 sm:mt-16 pointer-events-auto animate-[celebrateBannerIn_0.6s_cubic-bezier(0.16,1,0.3,1)_both] max-w-[92vw]">
+        <div className="relative bg-gradient-to-r from-[#FFFDF9]/95 via-[#FFF5F8]/95 to-[#FFFDF9]/95 backdrop-blur-md border-2 border-[#FF1493]/30 shadow-[0_12px_40px_rgba(247,37,133,0.32)] rounded-full px-4 sm:px-7 py-2.5 sm:py-3 flex items-center gap-2.5 sm:gap-4 overflow-hidden">
+          {/* Subtle animated rainbow gradient border shimmer */}
+          <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-[#FF1493] via-[#7209B7] via-[#4CC9F0] via-[#FFD166] to-[#FF4D6D] opacity-80" />
+
+          {/* Animated Heart Icon Badge */}
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-tr from-[#FF1493] to-[#FF4D6D] text-white flex items-center justify-center shadow-sm shrink-0">
+            <Heart className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-white animate-pulse" />
           </div>
-          <div className="text-left">
-            <span className="font-handwriting text-2xl sm:text-3xl text-[#A64D68] leading-none block">
-              {title}
-            </span>
-            <span className="text-[11px] text-[#9A817B] font-sans font-medium">
+
+          {/* Title and Subtitle */}
+          <div className="text-left min-w-0 pr-1">
+            <div className="flex items-center gap-1.5">
+              <span className="font-handwriting text-2xl sm:text-3xl text-[#B5179E] leading-none block whitespace-nowrap">
+                {title}
+              </span>
+              <Sparkles className="w-4 h-4 text-[#FFD166] shrink-0 animate-spin" style={{ animationDuration: '5s' }} />
+            </div>
+            <span className="text-[10px] sm:text-[11px] text-[#7A5B64] font-sans font-medium block truncate">
               {subtitle}
             </span>
           </div>
-          <Sparkles className="w-5 h-5 text-[#F3C68F] animate-spin" style={{ animationDuration: '6s' }} />
 
-          <button
-            onClick={onDismiss}
-            className="ml-2 w-7 h-7 rounded-full bg-[#F8DCE5]/70 hover:bg-[#F8DCE5] text-[#A64D68] flex items-center justify-center transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A64D68]"
-            title="Dismiss confetti"
-            aria-label="Dismiss heart confetti shower"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
+          {/* Action Buttons: Blast Again & Close */}
+          <div className="flex items-center gap-1.5 shrink-0 pl-1">
+            <button
+              onClick={handleBlastAgain}
+              className="inline-flex items-center gap-1 px-2.5 py-1 sm:py-1.5 rounded-full bg-[#FFE4E6] hover:bg-[#FFCCD8] text-[#C9184A] text-xs font-medium transition-transform active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#FF1493] cursor-pointer"
+              title="Blast more colorful hearts"
+              aria-label="Blast more colorful heart confetti"
+            >
+              <RefreshCw className="w-3 h-3 animate-spin" style={{ animationDuration: '8s' }} />
+              <span className="hidden sm:inline">Blast Again</span>
+              <span className="sm:hidden">Blast</span>
+            </button>
+
+            <button
+              onClick={onDismiss}
+              className="w-7 h-7 rounded-full bg-[#F8DCE5]/80 hover:bg-[#F8DCE5] text-[#A64D68] flex items-center justify-center transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A64D68] cursor-pointer"
+              title="Dismiss confetti"
+              aria-label="Dismiss heart confetti shower"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Small Timer Indicator */}
+        <div className="w-32 h-1 bg-[#F8DCE5]/60 rounded-full mx-auto mt-1.5 overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-[#FF1493] to-[#7209B7] rounded-full transition-all duration-300 ease-linear"
+            style={{ width: `${progress}%` }}
+          />
         </div>
       </div>
 
@@ -285,7 +410,7 @@ export const HeartConfettiCelebration: React.FC<HeartConfettiCelebrationProps> =
         @keyframes celebrateBannerIn {
           from {
             opacity: 0;
-            transform: translateY(-24px) scale(0.9);
+            transform: translateY(-24px) scale(0.92);
           }
           to {
             opacity: 1;
@@ -293,6 +418,7 @@ export const HeartConfettiCelebration: React.FC<HeartConfettiCelebrationProps> =
           }
         }
       `}</style>
-    </div>
+    </div>,
+    document.body
   );
 };

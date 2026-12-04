@@ -172,7 +172,7 @@ export const ScrapbookVideoPlayer: React.FC<ScrapbookVideoPlayerProps> = ({
           showTimeText={true}
           showPlayPause={true}
           showMute={true}
-          className="bg-black/50 border-white/10"
+          className="bg-transparent border-0 shadow-none px-0 py-0"
         />
 
         {caption && (

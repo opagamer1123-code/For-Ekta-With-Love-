@@ -28,7 +28,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     if (key === 'letter-section') return activeSection === 'letter-section' || activeSection === 'letter';
     if (key === 'notes-shared') return activeSection === 'notes-shared' || activeSection === 'notes' || activeSection === 'notes-section';
     if (key === 'notes-private') return activeSection === 'notes-private';
-    if (key === 'little-things-section') return activeSection === 'little-things-section' || activeSection === 'little-things';
     if (key === 'no-one-else-section') return activeSection === 'no-one-else-section' || activeSection === 'no-one-else';
     if (key === 'proposal-section') return activeSection === 'proposal-section' || activeSection === 'questions';
     return false;
@@ -84,13 +83,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={navItemClass(isItemActive('notes-shared'))}
           >
             Moments in Motion ♡
-          </button>
-
-          <button
-            onClick={() => handleNavClick('little-things-section')}
-            className={navItemClass(isItemActive('little-things-section'))}
-          >
-            Little Things
           </button>
 
           <button
@@ -154,14 +146,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               }`}
             >
               Moments in Motion ♡
-            </button>
-            <button
-              onClick={() => handleNavClick('little-things-section')}
-              className={`text-left py-2 px-3.5 rounded-xl font-medium transition-colors ${
-                isItemActive('little-things-section') ? 'bg-[#F8DCE5]/70 text-[#A64D68]' : 'hover:bg-[#F8DCE5]/30'
-              }`}
-            >
-              Little Things
             </button>
             <button
               onClick={() => handleNavClick('no-one-else-section')}

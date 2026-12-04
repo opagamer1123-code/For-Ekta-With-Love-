@@ -138,16 +138,19 @@ export const VintageReelModal: React.FC<VintageReelModalProps> = ({
   );
   const initialPropIdRef = useRef<number | null>(currentSelectedReel?.id ?? null);
 
+  const onReelChangeRef = useRef(onReelChange);
+  onReelChangeRef.current = onReelChange;
+
   // Keep currentReelIdRef in sync whenever currentIndex changes, and inform parent
   useEffect(() => {
     const current = activeReels[currentIndex];
     if (current) {
       currentReelIdRef.current = current.id;
-      if (onReelChange) {
-        onReelChange(current);
+      if (onReelChangeRef.current) {
+        onReelChangeRef.current(current);
       }
     }
-  }, [currentIndex, activeReels, onReelChange]);
+  }, [currentIndex, activeReels]);
 
   // If initialReel explicitly changes to a completely NEW reel from external parent props, update index
   useEffect(() => {
@@ -862,6 +865,7 @@ export const VintageReelModal: React.FC<VintageReelModalProps> = ({
                     setSlideState(idx > currentIndex ? 'exit-left' : 'exit-right');
                     setTimeout(() => {
                       setCurrentIndex(idx);
+                      setVideoError(false);
                       setSlideState(idx > currentIndex ? 'enter-from-right' : 'enter-from-left');
                       setTimeout(() => setSlideState('idle'), 280);
                     }, 180);
@@ -943,7 +947,7 @@ export const VintageReelModal: React.FC<VintageReelModalProps> = ({
                 showTimeText={true}
                 showPlayPause={true}
                 showMute={true}
-                className="bg-black/50 border-white/20"
+                className="bg-transparent border-0 shadow-none px-0 py-0"
               />
             </div>
           )}

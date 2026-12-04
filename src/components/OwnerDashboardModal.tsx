@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Lock,
@@ -10,7 +11,6 @@ import {
   Loader2,
   KeyRound,
   Inbox,
-  ShieldCheck,
   Database,
   UserCheck,
   LogIn,
@@ -31,10 +31,22 @@ import {
   orderBy,
   limit,
 } from 'firebase/firestore';
+import { TriundAdminUploadPanel } from './TriundAdminUploadPanel';
+
+export type OwnerDashboardTab = 'status' | 'dispatches' | 'preview' | 'triund';
+
+const OWNER_EMAILS = new Set(['arforecovery07@gmail.com', 'opagamer1123@gmail.com']);
+
+function isVerifiedOwner(user: User | null): boolean {
+  if (!user || !user.email || !user.emailVerified) return false;
+  return OWNER_EMAILS.has(user.email.toLowerCase());
+}
 
 interface OwnerDashboardModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialTab?: OwnerDashboardTab;
+  onTriundMediaUpdated?: () => void;
 }
 
 interface RecentDispatch {
@@ -65,22 +77,30 @@ interface OwnerStatusResponse {
   serverTime: string;
 }
 
-export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen, onClose }) => {
+export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({
+  isOpen,
+  onClose,
+  initialTab = 'status',
+  onTriundMediaUpdated,
+}) => {
   const [passcode, setPasscode] = useState(() => {
     return sessionStorage.getItem('owner_dashboard_passcode') || '';
   });
   const [passcodeInput, setPasscodeInput] = useState('');
   const [isUnlocked, setIsUnlocked] = useState(() => {
-    return sessionStorage.getItem('owner_dashboard_unlocked') === 'true';
+    return (
+      sessionStorage.getItem('owner_dashboard_unlocked') === 'true' &&
+      Boolean(sessionStorage.getItem('owner_dashboard_passcode'))
+    );
   });
   const [unlockError, setUnlockError] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'status' | 'dispatches' | 'preview'>('status');
+  const [activeTab, setActiveTab] = useState<OwnerDashboardTab>(initialTab);
   const [isLoading, setIsLoading] = useState(false);
   const [statusData, setStatusData] = useState<OwnerStatusResponse | null>(null);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
-  // Firebase Auth state for Owner
+  // Firebase Auth state for Owner (only verified owner accounts are stored here)
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isAuthLoading, setIsAuthLoading] = useState(false);
   const [directFirestoreSubmissions, setDirectFirestoreSubmissions] = useState<RecentDispatch[]>([]);
@@ -89,18 +109,7 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
   const [isSendingTest, setIsSendingTest] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-      if (user && (user.email === 'arforecovery07@gmail.com' || user.email === 'opagamer1123@gmail.com')) {
-        setIsUnlocked(true);
-        loadDirectFromFirestore();
-      }
-    });
-    return () => unsubscribe();
-  }, []);
-
-  const loadDirectFromFirestore = async () => {
+  const loadDirectFromFirestore = useCallback(async () => {
     try {
       const q = query(
         collection(db, 'proposal_responses'),
@@ -110,46 +119,114 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
       const snap = await getDocs(q);
       const items: RecentDispatch[] = snap.docs.map((d) => ({
         id: d.id,
-        ...(d.data() as any),
+        ...(d.data() as Omit<RecentDispatch, 'id'>),
       }));
       setDirectFirestoreSubmissions(items);
     } catch (err) {
       console.warn('Direct Firestore query note:', err);
     }
-  };
+  }, []);
 
-  // Fetch status once unlocked
-  const fetchStatus = async (keyToUse: string) => {
-    setIsLoading(true);
-    setFetchError(null);
-    try {
-      const res = await fetch('/api/owner/status', {
-        headers: {
-          'x-owner-key': keyToUse,
-        },
-      });
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setStatusData(data);
-        setIsUnlocked(true);
-        sessionStorage.setItem('owner_dashboard_unlocked', 'true');
-        sessionStorage.setItem('owner_dashboard_passcode', keyToUse);
-      } else {
-        setIsUnlocked(false);
-        setUnlockError(data.error || 'Incorrect passcode. Please try again.');
+  const buildAuthHeaders = useCallback(
+    async (keyOverride?: string): Promise<Record<string, string>> => {
+      const headers: Record<string, string> = {};
+      const key = (keyOverride ?? passcode).trim();
+      if (key) {
+        headers['x-owner-key'] = key;
       }
-    } catch (err: unknown) {
-      setFetchError(err instanceof Error ? err.message : 'Failed to connect to owner endpoint.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      const activeUser = auth.currentUser;
+      if (isVerifiedOwner(activeUser) && activeUser) {
+        try {
+          const idToken = await activeUser.getIdToken();
+          if (idToken) {
+            headers.Authorization = `Bearer ${idToken}`;
+          }
+        } catch {
+          // Fallback to passcode header if token refresh fails
+        }
+      }
+      return headers;
+    },
+    [passcode]
+  );
+
+  // Fetch status using either owner passcode or verified Firebase ID token
+  const fetchStatus = useCallback(
+    async (keyOverride?: string) => {
+      const headers = await buildAuthHeaders(keyOverride);
+      if (!headers['x-owner-key'] && !headers.Authorization) {
+        return;
+      }
+      setIsLoading(true);
+      setFetchError(null);
+      try {
+        const res = await fetch('/api/owner/status', { headers });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          setStatusData(data);
+          setIsUnlocked(true);
+          setUnlockError(null);
+          if (headers['x-owner-key']) {
+            sessionStorage.setItem('owner_dashboard_unlocked', 'true');
+            sessionStorage.setItem('owner_dashboard_passcode', headers['x-owner-key']);
+          }
+        } else {
+          if (res.status === 401) {
+            sessionStorage.removeItem('owner_dashboard_unlocked');
+            sessionStorage.removeItem('owner_dashboard_passcode');
+            setPasscode('');
+            setStatusData(null);
+            if (!isVerifiedOwner(auth.currentUser)) {
+              setIsUnlocked(false);
+            }
+          }
+          setUnlockError(data.error || 'Incorrect passcode. Please try again.');
+        }
+      } catch (err: unknown) {
+        setFetchError(err instanceof Error ? err.message : 'Failed to connect to owner endpoint.');
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [buildAuthHeaders]
+  );
 
   useEffect(() => {
-    if (isOpen && (isUnlocked || currentUser) && passcode) {
-      fetchStatus(passcode);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (isVerifiedOwner(user)) {
+        setCurrentUser(user);
+        setIsUnlocked(true);
+        loadDirectFromFirestore();
+      } else {
+        setCurrentUser(null);
+        setDirectFirestoreSubmissions([]);
+      }
+    });
+    return () => unsubscribe();
+  }, [loadDirectFromFirestore]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setActiveTab(initialTab);
+    if (passcode || isVerifiedOwner(currentUser)) {
+      fetchStatus();
     }
-  }, [isOpen]);
+  }, [isOpen, initialTab, passcode, currentUser, fetchStatus]);
+
+  // Close on Escape key & lock body scroll while open
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,15 +246,19 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
     try {
       const provider = new GoogleAuthProvider();
       const cred = await signInWithPopup(auth, provider);
-      if (cred.user.email === 'arforecovery07@gmail.com' || cred.user.email === 'opagamer1123@gmail.com') {
+      if (isVerifiedOwner(cred.user)) {
+        setCurrentUser(cred.user);
         setIsUnlocked(true);
-        sessionStorage.setItem('owner_dashboard_unlocked', 'true');
         await loadDirectFromFirestore();
-        if (passcode) fetchStatus(passcode);
+        await fetchStatus();
+      } else {
+        await signOut(auth);
+        setCurrentUser(null);
+        setUnlockError('This Google account is not authorized to access the owner dashboard.');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.warn('Google sign-in error:', err);
-      setUnlockError(err?.message || 'Could not complete Google sign in.');
+      setUnlockError(err instanceof Error ? err.message : 'Could not complete Google sign in.');
     } finally {
       setIsAuthLoading(false);
     }
@@ -188,6 +269,12 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
       await signOut(auth);
       setCurrentUser(null);
       setDirectFirestoreSubmissions([]);
+      setStatusData(null);
+      sessionStorage.removeItem('owner_dashboard_unlocked');
+      sessionStorage.removeItem('owner_dashboard_passcode');
+      setPasscode('');
+      setPasscodeInput('');
+      setIsUnlocked(false);
     } catch (err) {
       console.error('Sign-out error:', err);
     }
@@ -197,11 +284,17 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
     setIsSendingTest(true);
     setTestResult(null);
     try {
+      const headers = await buildAuthHeaders();
+      if (!headers['x-owner-key'] && !headers.Authorization) {
+        setTestResult({
+          success: false,
+          message: 'Please unlock with your owner passcode or Google owner account first.',
+        });
+        return;
+      }
       const res = await fetch('/api/owner/test-email', {
         method: 'POST',
-        headers: {
-          'x-owner-key': passcode || 'ekta2025',
-        },
+        headers,
       });
       const data = await res.json();
       if (res.ok && data.success) {
@@ -225,7 +318,9 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
+
+  const isOwnerAuthenticated = isUnlocked || isVerifiedOwner(currentUser);
 
   // Active submissions list (prefer direct Firestore if owner authenticated with Google, else server session)
   const displaySubmissions =
@@ -233,11 +328,15 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
       ? directFirestoreSubmissions
       : statusData?.recentDispatches || [];
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
+      aria-label="Owner's Dashboard"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-200"
     >
       <div className="bg-[#FFFDF9] rounded-3xl border border-[#F8DCE5] shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden flex flex-col paper-pattern">
         {/* Header */}
@@ -267,7 +366,7 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
 
         {/* Body */}
         <div className="p-6 overflow-y-auto flex-1 space-y-6">
-          {!isUnlocked && !currentUser ? (
+          {!isOwnerAuthenticated ? (
             /* Passcode Unlock Screen */
             <div className="py-6 max-w-sm mx-auto text-center space-y-4">
               <div className="w-14 h-14 rounded-full bg-[#FFF5F8] border border-[#E2A9B8] text-[#A64D68] flex items-center justify-center mx-auto shadow-inner">
@@ -344,7 +443,7 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
                 </button>
 
                 <p className="text-[11px] text-[#9A817B] italic">
-                  Default passcode: <code className="font-mono text-[#A64D68]">ekta2025</code>
+                  Enter your configured owner passcode or sign in with an authorized Google account.
                 </p>
               </form>
             </div>
@@ -368,8 +467,25 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
                 </div>
               )}
 
+              {fetchError && (
+                <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>{fetchError}</span>
+                </div>
+              )}
+
               {/* Navigation Tabs */}
-              <div className="flex border-b border-[#F8DCE5] text-xs gap-2">
+              <div className="flex flex-wrap border-b border-[#F8DCE5] text-xs gap-2">
+                <button
+                  onClick={() => setActiveTab('triund')}
+                  className={`px-3 py-1.5 rounded-t-xl font-medium transition-colors cursor-pointer ${
+                    activeTab === 'triund'
+                      ? 'bg-[#A64D68] text-white'
+                      : 'text-[#9A817B] hover:text-[#5A3545] hover:bg-[#F8DCE5]/30'
+                  }`}
+                >
+                  Triund Video
+                </button>
                 <button
                   onClick={() => setActiveTab('status')}
                   className={`px-3 py-1.5 rounded-t-xl font-medium transition-colors cursor-pointer ${
@@ -401,6 +517,16 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
                   Email Template Preview
                 </button>
               </div>
+
+              {/* TAB: Triund Video Upload & Caption Manager */}
+              {activeTab === 'triund' && (
+                <TriundAdminUploadPanel
+                  passcode={passcode}
+                  onMediaUpdated={() => {
+                    onTriundMediaUpdated?.();
+                  }}
+                />
+              )}
 
               {/* TAB 1: Status & Test */}
               {activeTab === 'status' && (
@@ -528,7 +654,7 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
                     <button
                       onClick={() => {
                         if (currentUser) loadDirectFromFirestore();
-                        if (passcode) fetchStatus(passcode);
+                        fetchStatus();
                       }}
                       disabled={isLoading}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#F8DCE5] hover:bg-[#F8DCE5]/30 text-xs text-[#5A3545] transition-colors cursor-pointer"
@@ -670,6 +796,7 @@ export const OwnerDashboardModal: React.FC<OwnerDashboardModalProps> = ({ isOpen
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

@@ -88,45 +88,45 @@ export const LoveLetter: React.FC<LoveLetterProps> = ({ onContinueStory, onPrevS
       style={{ willChange: 'transform', transform: 'translateZ(0)' }}
       aria-label="My Letter for Ekta"
     >
-      {/* Decorative floral ribbon header */}
+      {/* Editorial ribbon header */}
       <div className="flex items-center justify-center gap-3 mb-2.5">
-        <span className="h-px w-12 sm:w-16 bg-gradient-to-r from-transparent to-[#A64D68]/40" />
-        <span className="flex items-center gap-2 font-handwriting text-2xl sm:text-3xl text-[#A64D68]">
-          <Feather className="w-5 h-5 text-[#A64D68]" />
+        <span className="h-px w-10 sm:w-14 bg-gradient-to-r from-transparent to-[#C7A66A]/60" />
+        <span className="flex items-center gap-2 font-editorial text-xl sm:text-2xl text-[#693D50] tracking-wide">
+          <Feather className="w-4 h-4 text-[#C7A66A]" />
           My Letter for Ekta ♡
         </span>
-        <span className="h-px w-12 sm:w-16 bg-gradient-to-l from-transparent to-[#A64D68]/40" />
+        <span className="h-px w-10 sm:w-14 bg-gradient-to-l from-transparent to-[#C7A66A]/60" />
       </div>
 
-      {/* Live Reading Time Count (No limit, measuring how much time she takes to read) */}
-      <div className="flex items-center justify-center mb-5">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-serif text-[#8E5265] bg-[#FFF5F8]/90 border border-[#F8DCE5] shadow-2xs">
-          <Clock className="w-3.5 h-3.5 text-[#A64D68]" />
+      {/* Live Reading Time Count */}
+      <div className="flex items-center justify-center mb-4">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-serif text-[#9A7866] bg-[#F8F0E5] border border-[#C7A66A]/30 shadow-2xs">
+          <Clock className="w-3.5 h-3.5 text-[#C7A66A]" />
           <span>Reading time: {formatReadingTime(readingSeconds)} ♡</span>
         </span>
       </div>
 
       <div className="text-center max-w-xl mx-auto mb-8">
-        <h1 className="font-heading text-2xl sm:text-3xl text-[#5A3545] font-semibold">
+        <h1 className="font-editorial text-3xl sm:text-4xl text-[#693D50] font-normal leading-tight text-balance">
           Words from the Bottom of My Heart
         </h1>
-        <p className="mt-2 text-sm sm:text-base text-[#9A817B] font-letter italic">
+        <p className="mt-2 text-sm sm:text-base text-[#9A7866] font-letter italic leading-relaxed">
           Turn through the pages at your own pace with each authentic flip.
         </p>
 
         {/* Sensory immersion audio badge & Printable PDF Button */}
-        <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
           <button
             onClick={toggleSound}
             type="button"
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-[#A64D68] bg-[#F8DCE5]/50 hover:bg-[#F8DCE5] border border-[#F8DCE5] transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A64D68]/40 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-[#693D50] bg-[#F8F0E5] hover:bg-[#F4DDE1] border border-[#C7A66A]/30 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#C7A66A]/40 cursor-pointer"
             title={isSoundEnabled ? 'Paper flip audio effect enabled (click to mute)' : 'Paper flip audio effect muted (click to enable)'}
             aria-label={isSoundEnabled ? 'Paper flip sound effect is on' : 'Paper flip sound effect is muted'}
           >
             {isSoundEnabled ? (
-              <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <Volume2 className="w-3.5 h-3.5 text-[#C7A66A]" aria-hidden="true" />
             ) : (
-              <VolumeX className="w-3.5 h-3.5" aria-hidden="true" />
+              <VolumeX className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
             )}
             <span>{isSoundEnabled ? 'Paper Flip: On' : 'Paper Flip: Muted'}</span>
           </button>
@@ -134,7 +134,7 @@ export const LoveLetter: React.FC<LoveLetterProps> = ({ onContinueStory, onPrevS
           <button
             onClick={() => setIsPrintModalOpen(true)}
             type="button"
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-[#5A3545] bg-[#FFFDF8] hover:bg-[#FFF5F8] border border-[#C7A66A]/60 hover:border-[#C7A66A] shadow-2xs hover:shadow-xs transition-all hover:scale-102 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#A64D68]/40"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-[#693D50] bg-[#FFFDF9] hover:bg-[#F8F0E5] border border-[#C7A66A]/40 shadow-2xs hover:shadow-xs transition-all cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#C7A66A]/40"
             title="Open and print or save the complete letter as a vintage parchment PDF"
             aria-label="Open printable PDF vintage parchment letter"
           >

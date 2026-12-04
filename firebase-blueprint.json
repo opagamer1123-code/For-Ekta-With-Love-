@@ -108,6 +108,55 @@
         }
       },
       "required": ["reelId", "reelTitle", "likedAt"]
+    },
+    "TriundMedia": {
+      "title": "TriundMedia",
+      "description": "Metadata for the owner's uploaded Triund Hanuman Temple video, thumbnail, and personal caption",
+      "type": "object",
+      "properties": {
+        "videoUrl": {
+          "type": "string",
+          "description": "Relative URL path to the persistently stored Triund video",
+          "maxLength": 512
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "Relative URL path to the video thumbnail poster image",
+          "maxLength": 512
+        },
+        "caption": {
+          "type": "string",
+          "description": "Personal caption displayed beneath the Triund video",
+          "maxLength": 1000
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type of the uploaded video",
+          "maxLength": 128
+        },
+        "fileSize": {
+          "type": "number",
+          "description": "Video file size in bytes"
+        },
+        "originalFilename": {
+          "type": "string",
+          "description": "Original filename of the uploaded video",
+          "maxLength": 256
+        },
+        "uploadedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp when video was uploaded",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO timestamp of last update",
+          "maxLength": 64
+        }
+      },
+      "required": ["updatedAt"]
     }
   },
   "firestore": {
@@ -122,6 +171,10 @@
     "/reel_likes/{likeId}": {
       "schema": "ReelLike",
       "description": "Likes recorded for reels"
+    },
+    "/triund_media/{mediaId}": {
+      "schema": "TriundMedia",
+      "description": "Admin-managed Triund prayer video metadata, thumbnail, and personal caption"
     }
   }
 }

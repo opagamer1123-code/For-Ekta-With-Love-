@@ -25,10 +25,10 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
 
   React.useEffect(() => {
     if (phase === 'flap-opening') {
-      // Flap rotates 180deg over 800ms. After ~380ms it passes 90deg and folds behind the back wall.
+      // Flap rotates 180deg over 850ms. After ~400ms it passes 90deg and folds behind the back plate.
       const timer = setTimeout(() => {
         setFlapFoldedBack(true);
-      }, 380);
+      }, 400);
       return () => clearTimeout(timer);
     } else if (
       phase === 'letter-sliding' ||
@@ -60,35 +60,35 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
 
   return (
     <div
-      className="relative w-full max-w-[min(340px,calc(100vw-2rem))] sm:max-w-[400px] md:max-w-[430px] h-[220px] xs:h-[235px] sm:h-[260px] md:h-[275px] mx-auto select-none my-4 sm:my-8"
+      className="relative w-full max-w-[min(340px,calc(100vw-2.5rem))] sm:max-w-[400px] md:max-w-[440px] h-[225px] xs:h-[240px] sm:h-[265px] md:h-[285px] mx-auto select-none my-3 sm:my-5 transition-transform duration-500 hover:scale-[1.01]"
       style={{ perspective: '1400px' }}
-      aria-label="Realistic 3D physical envelope for Ekta"
+      aria-label="Handmade luxury wedding stationery envelope for Ekta"
     >
-      {/* 1. Ambient Warm Desk Reflection Glow underneath */}
+      {/* 1. Natural desk shadow & ambient warm glow */}
       <div
-        className="absolute inset-0 bg-gradient-to-tr from-[#F8DCE5]/60 via-[#FFF0F4]/40 to-[#FFF8ED]/70 rounded-[32px] blur-2xl -z-10 transform scale-110 pointer-events-none"
+        className="absolute inset-0 bg-gradient-to-b from-[#F4DDE1]/40 via-[#F8F0E5]/50 to-[#9A7866]/15 rounded-3xl blur-2xl -z-10 transform translate-y-6 scale-95 pointer-events-none"
         aria-hidden="true"
       />
 
-      {/* Floating Rose Petals bursting as the envelope flap opens and letter emerges */}
+      {/* Floating Rose Petals bursting softly as the envelope flap opens and letter emerges */}
       {(phase === 'flap-opening' || phase === 'letter-sliding') && (
         <div className="absolute inset-0 pointer-events-none z-50 overflow-visible" aria-hidden="true">
-          {[...Array(8)].map((_, i) => (
+          {[...Array(6)].map((_, i) => (
             <div
               key={i}
-              className="absolute w-4 h-5 opacity-90 animate-[cinematicPetalDrift_2.2s_cubic-bezier(0.2,0.8,0.2,1)_forwards]"
+              className="absolute w-3.5 h-4.5 opacity-85 animate-[cinematicPetalDrift_2.2s_cubic-bezier(0.2,0.8,0.2,1)_forwards]"
               style={{
-                left: `${18 + i * 9}%`,
-                top: `${35 - (i % 4) * 8}%`,
-                animationDelay: `${i * 90}ms`,
+                left: `${20 + i * 11}%`,
+                top: `${32 - (i % 3) * 8}%`,
+                animationDelay: `${i * 100}ms`,
               }}
             >
               <svg viewBox="0 0 24 32" fill="none" className="w-full h-full">
                 <path
                   d="M12 0C18 8 24 18 20 28C16 34 8 32 4 28C0 22 6 8 12 0Z"
-                  fill="#F8DCE5"
-                  stroke="#E2A9B8"
-                  strokeWidth="0.8"
+                  fill="#F4DDE1"
+                  stroke="#C7A66A"
+                  strokeWidth="0.6"
                 />
               </svg>
             </div>
@@ -100,40 +100,43 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
       <div className="relative w-full h-full overflow-visible">
 
         {/* ========================================================================= */}
-        {/* LAYER A: BACK PLATE (z-index: 4) - Inside back wall of the envelope        */}
+        {/* LAYER A: BACK PLATE (z-index: 4) - Handmade cream paper cavity           */}
         {/* ========================================================================= */}
-        <div className="absolute inset-0 bg-[#FFFDF9] rounded-2xl border border-[rgba(166,77,104,0.22)] shadow-[0_18px_40px_rgba(90,53,69,0.15)] z-[4] overflow-hidden">
-          {/* Subtle interior watermark on the back wall */}
+        <div className="absolute inset-0 bg-[#F8F0E5] rounded-2xl border border-[rgba(199,166,106,0.32)] shadow-[0_16px_36px_rgba(105,61,80,0.1)] z-[4] overflow-hidden">
+          {/* Subtle interior lining gradient */}
           <div
-            className="absolute inset-0 bg-gradient-to-b from-[#F9E5EC]/45 via-[#FFF8ED]/35 to-[#FFFDF9]"
+            className="absolute inset-0 bg-gradient-to-b from-[#F4DDE1]/30 via-[#F8F0E5]/60 to-[#FFF8ED]"
             aria-hidden="true"
           />
+          {/* Delicate champagne-gold stationery crest watermark */}
           <div
-            className="absolute top-4 left-1/2 -translate-x-1/2 w-32 h-20 opacity-15 text-[#A64D68] pointer-events-none"
+            className="absolute top-5 left-1/2 -translate-x-1/2 w-32 h-20 opacity-20 text-[#C7A66A] pointer-events-none flex flex-col items-center justify-center"
             aria-hidden="true"
           >
-            <svg viewBox="0 0 100 60" fill="none" stroke="currentColor" strokeWidth="1">
-              <path d="M50 5 Q35 30 10 35 Q30 40 50 20 Q70 40 90 35 Q65 30 50 5 Z" fill="#F8DCE5" />
-              <circle cx="50" cy="18" r="4" fill="#A64D68" />
+            <svg viewBox="0 0 80 50" fill="none" stroke="currentColor" strokeWidth="0.8">
+              <path d="M40 5 Q25 25 10 30 Q25 35 40 18 Q55 35 70 30 Q55 25 40 5 Z" fill="#F4DDE1" fillOpacity="0.4" />
+              <circle cx="40" cy="18" r="3" fill="#C7A66A" />
             </svg>
+            <span className="font-editorial text-[9px] uppercase tracking-widest text-[#693D50]/60 mt-1 font-semibold">
+              E · With Love
+            </span>
           </div>
-          {/* Faint botanical bottom border inside back plate */}
-          <div className="absolute bottom-2 left-6 right-6 h-px bg-gradient-to-r from-transparent via-[#A64D68]/20 to-transparent" />
+          {/* Subtle champagne gold bottom edge rule */}
+          <div className="absolute bottom-2 left-8 right-8 h-px bg-gradient-to-r from-transparent via-[#C7A66A]/30 to-transparent" />
         </div>
 
         {/* ========================================================================= */}
-        {/* LAYER B: THE 3D ROTATING TRIANGULAR TOP FLAP                              */}
-        {/* - Rotates backwards around top hinge from 0deg to 180deg                  */}
-        {/* - Stays in front (z: 30) while swinging 0-90deg, then drops behind (z: 2) */}
-        {/*   when folded back >90deg so it rests naturally behind the back plate     */}
+        {/* LAYER B: THE 3D ROTATING CONTOURED TOP FLAP                               */}
+        {/* - Softened European contour with delicate champagne-gold foil border      */}
+        {/* - Rotates backwards from 0deg to 180deg                                   */}
         {/* ========================================================================= */}
         <div
-          className="absolute top-0 left-0 right-0 h-[142px]"
+          className="absolute top-0 left-0 right-0 h-[146px]"
           style={{
             transformStyle: 'preserve-3d',
             transformOrigin: '50% 0%',
             transform: isFlapOpened ? 'rotateX(180deg)' : 'rotateX(0deg)',
-            transition: 'transform 800ms cubic-bezier(0.35, 0, 0.25, 1)',
+            transition: 'transform 850ms cubic-bezier(0.35, 0, 0.25, 1)',
             zIndex: flapFoldedBack ? 2 : 30,
           }}
           aria-hidden="true"
@@ -148,36 +151,41 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
             }}
           >
             <svg
-              className="w-full h-full drop-shadow-[0_4px_10px_rgba(90,53,69,0.12)]"
-              viewBox="0 0 420 142"
+              className="w-full h-full drop-shadow-[0_6px_14px_rgba(105,61,80,0.12)]"
+              viewBox="0 0 440 146"
               preserveAspectRatio="none"
             >
               <defs>
                 <linearGradient id="flapOuterGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#FFFDF9" />
-                  <stop offset="70%" stopColor="#FFF2F6" />
-                  <stop offset="100%" stopColor="#FAE6EE" />
+                  <stop offset="65%" stopColor="#F8F0E5" />
+                  <stop offset="100%" stopColor="#F4DDE1" />
                 </linearGradient>
-                <filter id="flapEdgeGlow" x="-5%" y="-5%" width="110%" height="110%">
-                  <feDropShadow dx="0" dy="1" stdDeviation="1" floodColor="#A64D68" floodOpacity="0.15" />
+                <filter id="goldFlapGlow" x="-5%" y="-5%" width="110%" height="110%">
+                  <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" floodColor="#C7A66A" floodOpacity="0.22" />
                 </filter>
               </defs>
-              {/* Outer triangular fold */}
+
+              {/* Refined contoured flap: softened apex where wax seal rests */}
               <path
-                d="M0,0 L210,140 L420,0 Z"
+                d="M 0,0 L 210,136 Q 220,143 230,136 L 440,0 Z"
                 fill="url(#flapOuterGrad)"
-                stroke="rgba(166, 77, 104, 0.28)"
+                stroke="rgba(199, 166, 106, 0.45)"
                 strokeWidth="1.2"
-                filter="url(#flapEdgeGlow)"
+                filter="url(#goldFlapGlow)"
               />
-              {/* Decorative inner stitched rule on flap */}
+
+              {/* Delicate interior champagne gold foil border */}
               <path
-                d="M24,8 L210,130 L396,8"
-                stroke="rgba(166, 77, 104, 0.16)"
-                strokeWidth="1"
-                strokeDasharray="4 3"
+                d="M 20,8 L 212,126 Q 220,131 228,126 L 420,8"
+                stroke="rgba(199, 166, 106, 0.35)"
+                strokeWidth="0.8"
+                strokeDasharray="5 3"
                 fill="none"
               />
+
+              {/* Tiny gold diamond point at flap center */}
+              <circle cx="220" cy="120" r="1.5" fill="#C7A66A" opacity="0.7" />
             </svg>
           </div>
 
@@ -191,174 +199,174 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
             }}
           >
             <svg
-              className="w-full h-full drop-shadow-[0_-4px_12px_rgba(90,53,69,0.08)]"
-              viewBox="0 0 420 142"
+              className="w-full h-full drop-shadow-[0_-4px_12px_rgba(105,61,80,0.06)]"
+              viewBox="0 0 440 146"
               preserveAspectRatio="none"
             >
               <defs>
                 <linearGradient id="flapInnerGrad" x1="0" y1="1" x2="0" y2="0">
                   <stop offset="0%" stopColor="#FFF8ED" />
-                  <stop offset="60%" stopColor="#FFF1F5" />
-                  <stop offset="100%" stopColor="#FAEDF2" />
+                  <stop offset="55%" stopColor="#F8F0E5" />
+                  <stop offset="100%" stopColor="#F4DDE1" />
                 </linearGradient>
               </defs>
-              {/* Inverted triangular shape pointing upwards when viewed backwards */}
+
+              {/* Inverted contour pointing upward */}
               <path
-                d="M0,142 L210,2 L420,142 Z"
+                d="M 0,146 L 210,10 Q 220,3 230,10 L 440,146 Z"
                 fill="url(#flapInnerGrad)"
-                stroke="rgba(166, 77, 104, 0.24)"
+                stroke="rgba(199, 166, 106, 0.35)"
                 strokeWidth="1.2"
               />
-              {/* Fold hinge crease shadow line */}
+
+              {/* Hinge crease shadow line */}
               <line
                 x1="0"
-                y1="141"
-                x2="420"
-                y2="141"
-                stroke="rgba(90, 53, 69, 0.15)"
+                y1="145"
+                x2="440"
+                y2="145"
+                stroke="rgba(105, 61, 80, 0.12)"
                 strokeWidth="2"
               />
-              {/* Delicate inner floral accent */}
+
+              {/* Delicate stationery floral motif inside flap */}
               <path
-                d="M200,60 Q210,48 220,60 Q210,72 200,60 Z"
-                fill="#F8DCE5"
-                opacity="0.4"
+                d="M 215,65 Q 220,55 225,65 Q 220,75 215,65 Z"
+                fill="#D99AA5"
+                opacity="0.5"
               />
+              <circle cx="220" cy="65" r="1.5" fill="#C7A66A" opacity="0.8" />
             </svg>
           </div>
         </div>
 
         {/* ========================================================================= */}
         {/* LAYER C: THE LETTER SHEET (z-index: 10)                                   */}
-        {/* - Stays INSIDE the envelope pocket (z: 10) beneath front pocket (z: 20)   */}
-        {/* - Slides upwards gracefully out of the opening with bottom still tucked   */}
+        {/* - Slides upwards gracefully out of the pocket when opened                 */}
         {/* ========================================================================= */}
         <div
-          className={`absolute left-4 sm:left-6 right-4 sm:right-6 h-[225px] sm:h-[245px] md:h-[260px] bg-[#FFFDF8] rounded-t-xl border border-[rgba(166,77,104,0.24)] p-4 sm:p-5 z-[10] select-none transition-all duration-700 ease-out ${
+          className={`absolute left-4 sm:left-6 right-4 sm:right-6 h-[190px] xs:h-[205px] sm:h-[225px] md:h-[240px] bg-[#FFFDF9] rounded-t-xl border border-[rgba(199,166,106,0.35)] p-4 sm:p-5 z-[10] select-none transition-all duration-700 ease-out ${
             isLetterRevealed
-              ? '-translate-y-[190px] sm:-translate-y-[220px] md:-translate-y-[245px] scale-[1.02] shadow-[0_22px_45px_rgba(90,53,69,0.22)] ring-1 ring-[#F8DCE5]/70 opacity-100'
+              ? '-translate-y-[195px] sm:-translate-y-[225px] md:-translate-y-[250px] scale-[1.015] shadow-[0_22px_45px_rgba(105,61,80,0.18)] ring-1 ring-[#C7A66A]/40 opacity-100'
               : isLetterSliding
-              ? 'animate-[letterPhysicalSlide_0.9s_cubic-bezier(0.25,1,0.5,1)_forwards] shadow-[0_12px_28px_rgba(90,53,69,0.18)]'
-              : 'top-7 sm:top-8 translate-y-0 opacity-95 shadow-[0_-2px_10px_rgba(90,53,69,0.06)]'
+              ? 'animate-[letterPhysicalSlide_0.9s_cubic-bezier(0.25,1,0.5,1)_forwards] shadow-[0_12px_28px_rgba(105,61,80,0.15)]'
+              : 'top-5 sm:top-6 translate-y-0 opacity-95 shadow-[0_-2px_10px_rgba(105,61,80,0.05)]'
           }`}
-          style={{
-            transformStyle: 'preserve-3d',
-          }}
+          style={{ transformStyle: 'preserve-3d' }}
           aria-hidden="true"
         >
-          {/* Authentic vintage ruled paper background & edge depth */}
-          <div className="absolute inset-0 rounded-t-xl bg-gradient-to-b from-[#FFFDF8] to-[#FFF9F2] opacity-90 pointer-events-none" />
+          {/* Subtle warm cotton stationery gradient */}
+          <div className="absolute inset-0 rounded-t-xl bg-gradient-to-b from-[#FFFDF9] via-[#F8F0E5]/40 to-[#FFF8ED] pointer-events-none" />
 
-          {/* Letter Stationery Header */}
-          <div className="relative border-b border-dashed border-[rgba(166,77,104,0.25)] pb-2 flex items-center justify-between">
+          {/* Letterhead Header */}
+          <div className="relative border-b border-[rgba(199,166,106,0.3)] pb-2 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#A64D68]/40" />
-              <span className="font-handwriting text-[#A64D68] text-xl sm:text-2xl font-semibold tracking-wide">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C7A66A]" />
+              <span className="font-editorial text-[#693D50] text-xl sm:text-2xl font-medium tracking-wide">
                 For Ekta ♡
               </span>
             </div>
-            <div className="w-6 h-6 rounded-full bg-[#F8DCE5]/80 flex items-center justify-center border border-[#E2A9B8]/60 shadow-2xs">
-              <Heart className="w-3.5 h-3.5 text-[#A64D68] fill-[#A64D68]" />
+            <div className="w-6 h-6 rounded-full bg-[#F8F0E5] flex items-center justify-center border border-[#C7A66A]/40 shadow-2xs">
+              <Heart className="w-3.5 h-3.5 text-[#D99AA5] fill-[#D99AA5]" />
             </div>
           </div>
 
           {/* Letter preview content: handwritten lines peeking out */}
           <div className="relative mt-3 space-y-2">
-            <p className="font-handwriting text-[#5A3545] text-sm sm:text-base leading-snug italic">
+            <p className="font-editorial italic text-[#693D50] text-base sm:text-lg leading-snug">
               Hey Ekta, I have a little story to tell you...
             </p>
-            <div className="space-y-2 opacity-50 pt-1">
-              <div className="h-1.5 bg-[#A64D68]/25 rounded-full w-4/5" />
-              <div className="h-1.5 bg-[#A64D68]/20 rounded-full w-full" />
-              <div className="h-1.5 bg-[#A64D68]/20 rounded-full w-3/4" />
-              <div className="h-1.5 bg-[#A64D68]/15 rounded-full w-5/6" />
+            <div className="space-y-2 opacity-40 pt-1">
+              <div className="h-1.5 bg-[#9A7866]/30 rounded-full w-4/5" />
+              <div className="h-1.5 bg-[#9A7866]/25 rounded-full w-full" />
+              <div className="h-1.5 bg-[#9A7866]/25 rounded-full w-3/4" />
+              <div className="h-1.5 bg-[#9A7866]/20 rounded-full w-5/6" />
             </div>
           </div>
 
-          {/* Subtle pressed flower seal watermark at bottom corner */}
-          <div className="absolute bottom-3 right-4 opacity-30 text-[#A64D68] pointer-events-none">
-            <svg viewBox="0 0 40 40" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="1">
+          {/* Pressed flower watermark at bottom corner */}
+          <div className="absolute bottom-3 right-4 opacity-25 text-[#C7A66A] pointer-events-none">
+            <svg viewBox="0 0 40 40" className="w-8 h-8" fill="none" stroke="currentColor" strokeWidth="0.8">
               <circle cx="20" cy="20" r="10" strokeDasharray="2 2" />
-              <path d="M20 10 C15 15 15 25 20 30 C25 25 25 15 20 10 Z" fill="#F8DCE5" />
+              <path d="M20 10 C15 15 15 25 20 30 C25 25 25 15 20 10 Z" fill="#F4DDE1" />
             </svg>
           </div>
         </div>
 
         {/* ========================================================================= */}
         {/* LAYER D: ENVELOPE FRONT POCKET (z-index: 20)                              */}
-        {/* Overlaps front of the letter sheet, creating realistic pocket containment */}
+        {/* Realistically overlaps front of the letter sheet                         */}
         {/* ========================================================================= */}
         <div className="absolute inset-0 pointer-events-none z-[20]">
           <svg
             className="w-full h-full"
-            viewBox="0 0 420 270"
+            viewBox="0 0 440 280"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
             <defs>
               <linearGradient id="envLeftFoldGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="#FFF8ED" />
-                <stop offset="85%" stopColor="#FFF0F5" />
-                <stop offset="100%" stopColor="#FDE6EE" />
+                <stop offset="85%" stopColor="#F8F0E5" />
+                <stop offset="100%" stopColor="#F4DDE1" />
               </linearGradient>
               <linearGradient id="envRightFoldGrad" x1="1" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#FFF8ED" />
-                <stop offset="85%" stopColor="#FFF0F5" />
-                <stop offset="100%" stopColor="#FDE6EE" />
+                <stop offset="85%" stopColor="#F8F0E5" />
+                <stop offset="100%" stopColor="#F4DDE1" />
               </linearGradient>
               <linearGradient id="envBottomFoldGrad" x1="0" y1="1" x2="0" y2="0">
                 <stop offset="0%" stopColor="#FFFDF9" />
-                <stop offset="70%" stopColor="#FAF1F5" />
-                <stop offset="100%" stopColor="#F6E2EB" />
+                <stop offset="70%" stopColor="#F8F0E5" />
+                <stop offset="100%" stopColor="#F4DDE1" />
               </linearGradient>
               <filter id="envFoldSoftShadow" x="-10%" y="-10%" width="120%" height="120%">
-                <feDropShadow dx="0" dy="-2" stdDeviation="3" floodColor="#5A3545" floodOpacity="0.09" />
+                <feDropShadow dx="0" dy="-2" stdDeviation="3.5" floodColor="#693D50" floodOpacity="0.08" />
               </filter>
             </defs>
 
             {/* Left triangular front fold */}
             <path
-              d="M0,0 L210,140 L0,270 Z"
+              d="M 0,0 L 220,146 L 0,280 Z"
               fill="url(#envLeftFoldGrad)"
-              stroke="rgba(166, 77, 104, 0.2)"
-              strokeWidth="1.2"
+              stroke="rgba(199, 166, 106, 0.28)"
+              strokeWidth="1"
             />
 
             {/* Right triangular front fold */}
             <path
-              d="M420,0 L210,140 L420,270 Z"
+              d="M 440,0 L 220,146 L 440,280 Z"
               fill="url(#envRightFoldGrad)"
-              stroke="rgba(166, 77, 104, 0.2)"
-              strokeWidth="1.2"
+              stroke="rgba(199, 166, 106, 0.28)"
+              strokeWidth="1"
             />
 
-            {/* Bottom triangular fold (overlapping left and right) */}
+            {/* Bottom triangular fold (overlapping left and right) with softened top contour */}
             <path
-              d="M0,270 L210,128 L420,270 Z"
+              d="M 0,280 L 210,136 Q 220,130 230,136 L 440,280 Z"
               fill="url(#envBottomFoldGrad)"
-              stroke="rgba(166, 77, 104, 0.24)"
-              strokeWidth="1.2"
+              stroke="rgba(199, 166, 106, 0.35)"
+              strokeWidth="1.1"
               filter="url(#envFoldSoftShadow)"
             />
 
-            {/* Subtle botanical corner flourish lines */}
-            <g stroke="#A64D68" strokeWidth="0.8" fill="none" opacity="0.35">
-              <path d="M14,256 Q26,251 32,241" />
-              <circle cx="32" cy="241" r="1.5" fill="#A64D68" />
-              <path d="M406,256 Q394,251 388,241" />
-              <circle cx="388" cy="241" r="1.5" fill="#A64D68" />
+            {/* Delicate champagne gold corner accents */}
+            <g stroke="#C7A66A" strokeWidth="0.8" fill="none" opacity="0.45">
+              <path d="M 16,264 Q 28,260 34,250" />
+              <circle cx="34" cy="250" r="1.5" fill="#C7A66A" />
+              <path d="M 424,264 Q 412,260 406,250" />
+              <circle cx="406" cy="250" r="1.5" fill="#C7A66A" />
             </g>
           </svg>
         </div>
 
         {/* ========================================================================= */}
-        {/* LAYER E: 3D REALISTIC BREAKING WAX SEAL (z-index: 30)                     */}
-        {/* Responds with subtle press (0.4s), then splits into 3 physical fragments   */}
-        {/* with hairline fissures, crumbs, and delicate sparkles                     */}
+        {/* LAYER E: 3D REFINED DUSTY-ROSE WAX SEAL (z-index: 30)                     */}
+        {/* Compact, elegant handmade seal with heart engraving and champagne rim    */}
         {/* ========================================================================= */}
         {!isSealGone && (
           <div
-            className={`absolute left-1/2 top-[138px] -translate-x-1/2 -translate-y-1/2 z-[30] transition-opacity duration-400 ${
+            className={`absolute left-1/2 top-[140px] -translate-x-1/2 -translate-y-1/2 z-[30] transition-opacity duration-400 ${
               isSealBreaking ? 'pointer-events-none' : ''
             }`}
           >
@@ -366,18 +374,18 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
               onClick={onSealClick}
               disabled={disabled || phase !== 'closed'}
               type="button"
-              className={`group cursor-pointer focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-[#A64D68]/60 rounded-full disabled:cursor-not-allowed relative p-2 flex items-center justify-center transition-all duration-300 ${
+              className={`group cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#C7A66A] rounded-full disabled:cursor-not-allowed relative p-2 flex items-center justify-center transition-all duration-300 ${
                 isSealPressed
-                  ? 'scale-90 translate-y-1 brightness-95'
+                  ? 'scale-90 translate-y-0.5 brightness-95'
                   : 'hover:scale-105 active:scale-95'
               }`}
               aria-label="Tap wax seal to open letter for Ekta"
               title="Tap heart seal to open letter"
             >
-              {/* Outer gentle breathing pulse halo around seal when closed */}
+              {/* Subtle ambient breathing glow around seal when closed */}
               {phase === 'closed' && (
                 <div
-                  className="absolute inset-1 rounded-full bg-[#A64D68]/20 animate-ping opacity-35 pointer-events-none"
+                  className="absolute inset-1 rounded-full bg-[#D99AA5]/25 animate-ping opacity-30 pointer-events-none"
                   aria-hidden="true"
                 />
               )}
@@ -386,13 +394,13 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
               {isSealBreaking && (
                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-50">
                   <div className="absolute -top-3 -left-3 animate-[sparkleFlash_0.5s_ease-out_forwards]">
-                    <Sparkles className="w-5 h-5 text-amber-200" />
+                    <Sparkles className="w-4 h-4 text-[#C7A66A]" />
                   </div>
                   <div className="absolute -top-2 right-1 animate-[sparkleFlash_0.55s_ease-out_50ms_forwards]">
-                    <Sparkles className="w-4 h-4 text-pink-200" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#F4DDE1]" />
                   </div>
                   <div className="absolute -bottom-3 left-2 animate-[sparkleFlash_0.5s_ease-out_80ms_forwards]">
-                    <Sparkles className="w-4 h-4 text-amber-100" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#C7A66A]" />
                   </div>
                 </div>
               )}
@@ -400,20 +408,20 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
               {/* A. INTACT SEAL / SEAL-PRESS STATE */}
               {!isSealBreaking ? (
                 <div
-                  className={`relative w-15 h-15 sm:w-16 sm:h-16 rounded-full bg-gradient-to-tr from-[#7B2E44] via-[#A64D68] to-[#C96B85] shadow-[0_6px_20px_rgba(90,53,69,0.38)] flex items-center justify-center transition-all duration-300 ${
+                  className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-tr from-[#693D50] via-[#D99AA5] to-[#F4DDE1] shadow-[0_6px_18px_rgba(105,61,80,0.32)] flex items-center justify-center transition-all duration-300 ${
                     isSealPressed
-                      ? 'shadow-[0_2px_8px_rgba(90,53,69,0.5)] ring-2 ring-[#FFF0F4]/60'
-                      : 'group-hover:shadow-[0_10px_26px_rgba(90,53,69,0.48)]'
+                      ? 'shadow-[0_2px_8px_rgba(105,61,80,0.45)] ring-2 ring-[#FFF8ED]'
+                      : 'group-hover:shadow-[0_8px_24px_rgba(105,61,80,0.4)]'
                   }`}
                 >
-                  {/* Outer organic scalloped wax rim */}
-                  <div className="absolute inset-1 rounded-full border border-[rgba(255,255,255,0.28)] pointer-events-none" />
+                  {/* Organic cooled wax edge with champagne gold fine rim */}
+                  <div className="absolute inset-0.5 rounded-full border border-[rgba(255,255,255,0.4)] pointer-events-none" />
 
                   {/* Debossed inner wax bed */}
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#8E3E56] shadow-inner flex items-center justify-center border border-[#6B283A]/40 relative overflow-hidden">
+                  <div className="w-7 h-7 sm:w-8.5 sm:h-8.5 rounded-full bg-[#693D50] shadow-inner flex items-center justify-center border border-[#C7A66A]/40 relative overflow-hidden">
                     <Heart
-                      className={`w-4 h-4 sm:w-5 sm:h-5 text-white/95 fill-white/90 drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)] transition-transform duration-200 ${
-                        isSealPressed ? 'scale-90' : 'group-hover:scale-115'
+                      className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FFF8ED] fill-[#FFF8ED] drop-shadow-[0_1px_1px_rgba(0,0,0,0.3)] transition-transform duration-200 ${
+                        isSealPressed ? 'scale-90' : 'group-hover:scale-110'
                       }`}
                     />
 
@@ -425,14 +433,14 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
                       >
                         <path
                           d="M18,4 L20,16 L14,24 L10,36"
-                          stroke="rgba(255, 235, 245, 0.95)"
+                          stroke="rgba(255, 248, 237, 0.95)"
                           strokeWidth="1.2"
                           fill="none"
                           strokeLinecap="round"
                         />
                         <path
                           d="M20,16 L28,22 L34,26"
-                          stroke="rgba(255, 235, 245, 0.95)"
+                          stroke="rgba(255, 248, 237, 0.95)"
                           strokeWidth="1.2"
                           fill="none"
                           strokeLinecap="round"
@@ -440,33 +448,26 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
                       </svg>
                     )}
                   </div>
-
-                  {/* Subtle caption below seal when closed */}
-                  {phase === 'closed' && (
-                    <span className="absolute -bottom-6 font-handwriting text-xs sm:text-sm text-[#A64D68] font-semibold whitespace-nowrap opacity-90 group-hover:opacity-100 transition-opacity drop-shadow-2xs">
-                      Tap seal ♡
-                    </span>
-                  )}
                 </div>
               ) : (
-                /* B. BREAKING SEAL: SPLITS INTO 3 NATURAL ORGANIC WAX FRAGMENTS */
-                <div className="relative w-15 h-15 sm:w-16 sm:h-16">
-                  {/* Fragment 1: Top-Left Shard (drifts up-left & rotates) */}
-                  <div className="absolute top-0 left-0 w-8 h-8 rounded-tl-full bg-gradient-to-br from-[#7B2E44] to-[#A64D68] shadow-md border-t border-l border-white/30 animate-[shardTopLeft_0.5s_cubic-bezier(0.2,0.8,0.2,1)_forwards] flex items-center justify-center overflow-hidden">
-                    <span className="text-[10px] text-white/80 font-bold ml-1 mt-1">♡</span>
+                /* B. BREAKING SEAL: NATURAL WAX SHARDS SEPARATING */
+                <div className="relative w-12 h-12 sm:w-14 sm:h-14">
+                  {/* Fragment 1: Top-Left Shard */}
+                  <div className="absolute top-0 left-0 w-6 h-6 rounded-tl-full bg-gradient-to-br from-[#693D50] to-[#D99AA5] shadow-md border-t border-l border-white/30 animate-[shardTopLeft_0.5s_cubic-bezier(0.2,0.8,0.2,1)_forwards] flex items-center justify-center overflow-hidden">
+                    <span className="text-[8px] text-white/80 font-bold ml-1 mt-1">♡</span>
                   </div>
 
-                  {/* Fragment 2: Bottom-Left Shard (drifts down-left & rotates) */}
-                  <div className="absolute bottom-0 left-0 w-8 h-8 rounded-bl-full bg-gradient-to-tr from-[#6B283A] to-[#8E3E56] shadow-md border-b border-l border-white/25 animate-[shardBottomLeft_0.5s_cubic-bezier(0.2,0.8,0.2,1)_forwards]" />
+                  {/* Fragment 2: Bottom-Left Shard */}
+                  <div className="absolute bottom-0 left-0 w-6 h-6 rounded-bl-full bg-gradient-to-tr from-[#693D50] to-[#D99AA5] shadow-md border-b border-l border-white/25 animate-[shardBottomLeft_0.5s_cubic-bezier(0.2,0.8,0.2,1)_forwards]" />
 
-                  {/* Fragment 3: Right Shard (drifts right & rotates) */}
-                  <div className="absolute top-0 right-0 w-8 h-15 rounded-r-full bg-gradient-to-l from-[#C96B85] to-[#A64D68] shadow-md border-r border-white/30 animate-[shardRight_0.5s_cubic-bezier(0.2,0.8,0.2,1)_forwards] flex items-center justify-center">
-                    <div className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                  {/* Fragment 3: Right Shard */}
+                  <div className="absolute top-0 right-0 w-6 h-12 rounded-r-full bg-gradient-to-l from-[#D99AA5] to-[#693D50] shadow-md border-r border-white/30 animate-[shardRight_0.5s_cubic-bezier(0.2,0.8,0.2,1)_forwards] flex items-center justify-center">
+                    <div className="w-2 h-2 rounded-full bg-white/20" />
                   </div>
 
-                  {/* Wax crumbs / flecks scattering */}
-                  <div className="absolute top-1/2 left-1/2 w-1.5 h-1.5 rounded-full bg-[#8E3E56] animate-[crumbScatter1_0.45s_ease-out_forwards]" />
-                  <div className="absolute top-1/2 left-1/2 w-1 h-1 rounded-full bg-[#C96B85] animate-[crumbScatter2_0.45s_ease-out_forwards]" />
+                  {/* Wax crumbs scattering */}
+                  <div className="absolute top-1/2 left-1/2 w-1.5 h-1.5 rounded-full bg-[#693D50] animate-[crumbScatter1_0.45s_ease-out_forwards]" />
+                  <div className="absolute top-1/2 left-1/2 w-1 h-1 rounded-full bg-[#C7A66A] animate-[crumbScatter2_0.45s_ease-out_forwards]" />
                 </div>
               )}
             </button>
@@ -486,7 +487,7 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
             opacity: 1;
           }
           100% {
-            transform: translate(75px, -130px) rotate(240deg) scale(1.15);
+            transform: translate(65px, -120px) rotate(220deg) scale(1.1);
             opacity: 0;
           }
         }
@@ -511,7 +512,7 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
             opacity: 1;
           }
           100% {
-            transform: translate(-16px, -14px) rotate(-18deg) scale(0.94);
+            transform: translate(-14px, -12px) rotate(-16deg) scale(0.95);
             opacity: 0;
           }
         }
@@ -522,7 +523,7 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
             opacity: 1;
           }
           100% {
-            transform: translate(-14px, 16px) rotate(-12deg) scale(0.94);
+            transform: translate(-12px, 14px) rotate(-10deg) scale(0.95);
             opacity: 0;
           }
         }
@@ -533,7 +534,7 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
             opacity: 1;
           }
           100% {
-            transform: translate(18px, 4px) rotate(20deg) scale(0.94);
+            transform: translate(16px, 4px) rotate(18deg) scale(0.95);
             opacity: 0;
           }
         }
@@ -544,7 +545,7 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
             opacity: 1;
           }
           100% {
-            transform: translate(-24px, 22px) scale(0.5);
+            transform: translate(-20px, 18px) scale(0.5);
             opacity: 0;
           }
         }
@@ -555,7 +556,7 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
             opacity: 1;
           }
           100% {
-            transform: translate(22px, -18px) scale(0.4);
+            transform: translate(18px, -16px) scale(0.4);
             opacity: 0;
           }
         }
@@ -566,16 +567,16 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
             opacity: 0;
           }
           40% {
-            transform: scale(1.3) rotate(45deg);
+            transform: scale(1.2) rotate(45deg);
             opacity: 1;
           }
           100% {
-            transform: scale(0.5) rotate(90deg);
+            transform: scale(0.4) rotate(90deg);
             opacity: 0;
           }
         }
 
-        /* Letter sliding smoothly out of the envelope pocket with gentle natural easing */
+        /* Letter sliding smoothly out of the envelope pocket */
         @keyframes letterPhysicalSlide {
           0% {
             transform: translateY(0px) scale(1);
@@ -590,7 +591,7 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
             opacity: 1;
           }
           100% {
-            transform: translateY(-190px) scale(1.02);
+            transform: translateY(-195px) scale(1.015);
             opacity: 1;
           }
         }
@@ -610,7 +611,7 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
               opacity: 1;
             }
             100% {
-              transform: translateY(-220px) scale(1.02);
+              transform: translateY(-225px) scale(1.015);
               opacity: 1;
             }
           }
@@ -631,7 +632,7 @@ export const EnvelopeIllustration: React.FC<EnvelopeIllustrationProps> = ({
               opacity: 1;
             }
             100% {
-              transform: translateY(-245px) scale(1.02);
+              transform: translateY(-250px) scale(1.015);
               opacity: 1;
             }
           }

@@ -9,33 +9,26 @@ import { HeartCursorTrail } from './components/HeartCursorTrail';
 import { OpeningEnvelope } from './components/OpeningEnvelope';
 import { LoveLetter } from './components/LoveLetter';
 import { NotesSection } from './components/NotesSection';
-import { LittleThingsSection } from './components/LittleThingsSection';
 import { ProposalSection } from './components/ProposalSection';
 import { NoOneElseSection } from './components/NoOneElseSection';
+import { StartOverSection } from './components/StartOverSection';
+import { TriundPrayerSection } from './components/TriundPrayerSection';
 import { PrivacyNoticeModal } from './components/PrivacyNoticeModal';
-import { OwnerDashboardModal } from './components/OwnerDashboardModal';
-import { MobileChapterBar } from './components/MobileChapterBar';
+import { OwnerDashboardModal, OwnerDashboardTab } from './components/OwnerDashboardModal';
+import { DesktopModePhoneBanner } from './components/DesktopModePhoneBanner';
 import { DiaryNote } from './types/notes';
 import { loadNotesFromStorage, saveNotesToStorage } from './services/notesStorage';
 import { romanticAudio } from './services/soundtrack';
-import { Heart } from 'lucide-react';
+import { testFirestoreConnection } from './firebase';
 
 export type AppPage =
   | 'home'
   | 'letter'
   | 'notes'
-  | 'little-things'
   | 'no-one-else'
+  | 'start-over'
+  | 'triund-prayer'
   | 'questions';
-
-const pageMetadata: Record<AppPage, { index: number; title: string; subtitle: string }> = {
-  'home': { index: 1, title: 'Home', subtitle: 'The Beginning of His Story' },
-  'letter': { index: 2, title: 'My Letter', subtitle: 'It Has Always Been Her' },
-  'notes': { index: 3, title: 'Moments in Motion ♡', subtitle: 'Little videos, lovely memories, and moments worth keeping.' },
-  'little-things': { index: 4, title: 'Little Things', subtitle: 'Memories I Admire' },
-  'no-one-else': { index: 5, title: "There's No One Else in My Heart", subtitle: 'Some feelings are too deep for words...' },
-  'questions': { index: 6, title: 'Questions', subtitle: 'Her Answer' },
-};
 
 export default function App() {
   const [isEnvelopeOpen, setIsEnvelopeOpen] = useState(false);
@@ -44,8 +37,9 @@ export default function App() {
       const hash = window.location.hash.replace('#', '').toLowerCase();
       if (hash === 'letter' || hash === 'letter-section') return 'letter';
       if (hash === 'notes' || hash === 'notes-section' || hash === 'notes-shared' || hash === 'notes-private') return 'notes';
-      if (hash === 'little-things' || hash === 'little-things-section') return 'little-things';
       if (hash === 'no-one-else' || hash === 'no-one-else-section' || hash === 'theres-no-one-else') return 'no-one-else';
+      if (hash === 'start-over' || hash === 'start-over-section' || hash === 'lets-start-over') return 'start-over';
+      if (hash === 'triund-prayer' || hash === 'triund-prayer-section' || hash === 'triund' || hash === 'prayer' || hash === 'hanuman-prayer') return 'triund-prayer';
       if (hash === 'questions' || hash === 'proposal' || hash === 'proposal-section') return 'questions';
     }
     return 'home';
@@ -56,6 +50,8 @@ export default function App() {
   const [notesTab, setNotesTab] = useState<'shared' | 'private'>('shared');
   const [isPrivacyNoticeOpen, setIsPrivacyNoticeOpen] = useState(false);
   const [isOwnerDashboardOpen, setIsOwnerDashboardOpen] = useState(false);
+  const [ownerDashboardInitialTab, setOwnerDashboardInitialTab] = useState<OwnerDashboardTab>('status');
+  const [triundMediaRefreshKey, setTriundMediaRefreshKey] = useState(0);
   const [storageError, setStorageError] = useState<string | null>(null);
 
   // Initialize notes from browser localStorage and setup background audio listener
@@ -65,6 +61,9 @@ export default function App() {
     if (error) {
       setStorageError(error);
     }
+    // Verify Firestore connectivity on startup
+    void testFirestoreConnection();
+
     // Discreet owner access via query string (?owner=true or ?admin=true)
     if (typeof window !== 'undefined' && (window.location.search.includes('owner=') || window.location.search.includes('admin='))) {
       setIsOwnerDashboardOpen(true);
@@ -82,31 +81,37 @@ export default function App() {
       } else if (hash === 'notes-private') {
         setCurrentPage('notes');
         setNotesTab('private');
-      } else if (hash === 'little-things' || hash === 'little-things-section') setCurrentPage('little-things');
-      else if (hash === 'no-one-else' || hash === 'no-one-else-section' || hash === 'theres-no-one-else') setCurrentPage('no-one-else');
+      } else if (hash === 'no-one-else' || hash === 'no-one-else-section' || hash === 'theres-no-one-else') setCurrentPage('no-one-else');
+      else if (hash === 'start-over' || hash === 'start-over-section' || hash === 'lets-start-over') setCurrentPage('start-over');
+      else if (hash === 'triund-prayer' || hash === 'triund-prayer-section' || hash === 'triund' || hash === 'prayer' || hash === 'hanuman-prayer') setCurrentPage('triund-prayer');
       else if (hash === 'questions' || hash === 'proposal' || hash === 'proposal-section') setCurrentPage('questions');
       else if (hash === 'home' || hash === 'envelope-section' || hash === '') setCurrentPage('home');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('popstate', handleHashChange);
+    return () => {
+      window.removeEventListener('hashchange', handleHashChange);
+      window.removeEventListener('popstate', handleHashChange);
+    };
   }, []);
 
-  // When Ekta arrives at Chapter 6 ("Questions"), play Dil Se Dil at 15% volume
+  // When Ekta arrives at Questions, play Dil Se Dil at 15% volume
   useEffect(() => {
     if (currentPage === 'questions') {
       romanticAudio.playForChapter6().catch(() => {});
     }
   }, [currentPage]);
 
-  // Global Keyboard Navigation for PC and TV remote number keys (1 to 6)
+  // Global Keyboard Navigation for PC and TV remote number keys (1 to 8)
   // + Secret Developer Shortcut: Ctrl + Shift + D (or Cmd + Shift + D)
   useEffect(() => {
     const handleGlobalKey = (e: KeyboardEvent) => {
       // Secret owner dashboard toggle
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'd') {
         e.preventDefault();
+        setOwnerDashboardInitialTab('status');
         setIsOwnerDashboardOpen((prev) => !prev);
         return;
       }
@@ -119,9 +124,10 @@ export default function App() {
       if (e.key === '1') navigateToPage('home');
       else if (e.key === '2') navigateToPage('letter');
       else if (e.key === '3') navigateToPage('notes', 'shared');
-      else if (e.key === '4') navigateToPage('little-things');
-      else if (e.key === '5') navigateToPage('no-one-else');
-      else if (e.key === '6') navigateToPage('questions');
+      else if (e.key === '4') navigateToPage('no-one-else');
+      else if (e.key === '5') navigateToPage('start-over');
+      else if (e.key === '6') navigateToPage('triund-prayer');
+      else if (e.key === '7') navigateToPage('questions');
     };
 
     window.addEventListener('keydown', handleGlobalKey);
@@ -146,8 +152,9 @@ export default function App() {
     if (target === 'envelope-section' || target === 'home') resolvedPage = 'home';
     else if (target === 'letter-section' || target === 'letter') resolvedPage = 'letter';
     else if (target === 'notes-section' || target === 'notes' || target === 'notes-shared' || target === 'notes-private') resolvedPage = 'notes';
-    else if (target === 'little-things-section' || target === 'little-things') resolvedPage = 'little-things';
     else if (target === 'no-one-else-section' || target === 'no-one-else' || target === 'theres-no-one-else') resolvedPage = 'no-one-else';
+    else if (target === 'start-over-section' || target === 'start-over' || target === 'lets-start-over') resolvedPage = 'start-over';
+    else if (target === 'triund-prayer-section' || target === 'triund-prayer' || target === 'triund' || target === 'prayer' || target === 'hanuman-prayer') resolvedPage = 'triund-prayer';
     else if (target === 'proposal-section' || target === 'questions' || target === 'proposal') resolvedPage = 'questions';
 
     setCurrentPage(resolvedPage);
@@ -171,7 +178,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8ED] text-[#5A3545] relative flex flex-col font-sans selection:bg-[#F8DCE5] selection:text-[#5A3545]">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#FFF8ED] text-[#693D50] relative flex flex-col font-sans selection:bg-[#F4DDE1] selection:text-[#693D50]">
       {/* Floating Petals and Romantic Sparkles */}
       <FloatingPetals />
 
@@ -185,17 +192,11 @@ export default function App() {
         </div>
       )}
 
-      {/* Floating Mobile Chapter Navigation Bar */}
-      <MobileChapterBar
-        currentPage={currentPage}
-        onNavigate={navigateToPage}
-      />
+      {/* Notification banner if phone browser is forcing desktop mode */}
+      <DesktopModePhoneBanner />
 
       {/* Main Experience Content: Render ONLY the Dedicated Page */}
-      <main
-        className="flex-1 animate-in fade-in duration-300 will-change-transform"
-        style={{ willChange: 'transform', transform: 'translateZ(0)' }}
-      >
+      <main className="flex-1 animate-in fade-in duration-300">
         {/* DEDICATED PAGE 1: Home */}
         {currentPage === 'home' && (
           <OpeningEnvelope
@@ -222,65 +223,49 @@ export default function App() {
             activeTab={notesTab}
             onTabChange={(tab) => setNotesTab(tab)}
             onSwitchToOwnerMode={() => {}}
-            onNextPage={() => navigateToPage('little-things')}
+            onNextPage={() => navigateToPage('no-one-else')}
             onPrevPage={() => navigateToPage('letter')}
           />
         )}
 
-        {/* DEDICATED PAGE 4: Little Things */}
-        {currentPage === 'little-things' && (
-          <LittleThingsSection
-            isOwnerMode={isOwnerMode}
-            onContinueToQuestion={() => navigateToPage('no-one-else')}
+        {/* DEDICATED PAGE 4: There's No One Else in My Heart ♡ */}
+        {currentPage === 'no-one-else' && (
+          <NoOneElseSection
+            onNextPage={() => navigateToPage('start-over')}
             onPrevPage={() => navigateToPage('notes', 'shared')}
           />
         )}
 
-        {/* DEDICATED PAGE 5: There's No One Else in My Heart ♡ */}
-        {currentPage === 'no-one-else' && (
-          <NoOneElseSection
-            onNextPage={() => navigateToPage('questions')}
-            onPrevPage={() => navigateToPage('little-things')}
+        {/* DEDICATED PAGE 5: Let's Start Over ♡ */}
+        {currentPage === 'start-over' && (
+          <StartOverSection
+            onNextPage={() => navigateToPage('triund-prayer')}
+            onPrevPage={() => navigateToPage('no-one-else')}
           />
         )}
 
-        {/* DEDICATED PAGE 6: Questions */}
+        {/* DEDICATED PAGE 6: A Little Prayer, A Lot of Love (Triund & Hanuman Dada Letter) */}
+        {currentPage === 'triund-prayer' && (
+          <TriundPrayerSection
+            onNextPage={() => navigateToPage('questions')}
+            onPrevPage={() => navigateToPage('start-over')}
+            onOpenAdminUpload={() => {
+              setOwnerDashboardInitialTab('triund');
+              setIsOwnerDashboardOpen(true);
+            }}
+            mediaRefreshKey={triundMediaRefreshKey}
+          />
+        )}
+
+        {/* DEDICATED PAGE 7: Questions */}
         {currentPage === 'questions' && (
           <ProposalSection
             onBackToLetter={() => navigateToPage('letter')}
-            onPrevPage={() => navigateToPage('no-one-else')}
+            onPrevPage={() => navigateToPage('triund-prayer')}
             onGoHome={() => navigateToPage('home')}
           />
         )}
       </main>
-
-      {/* Romantic Footer */}
-      <footer className="border-t border-[#F8DCE5] py-8 px-4 text-center text-xs text-[#9A817B] relative z-20 bg-[#FFFDF9]/80">
-        <div className="max-w-2xl mx-auto space-y-3">
-          <p className="font-handwriting text-xl text-[#A64D68]">
-            For Ekta, With All My Heart ♡
-          </p>
-          <div className="flex items-center justify-center gap-2 text-[11px] text-[#9A817B] flex-wrap">
-            {(['home', 'letter', 'notes', 'little-things', 'no-one-else', 'questions'] as AppPage[]).map((pKey, i) => (
-              <React.Fragment key={pKey}>
-                <button
-                  type="button"
-                  onClick={() => navigateToPage(pKey)}
-                  className={`hover:text-[#A64D68] transition-colors cursor-pointer ${
-                    currentPage === pKey ? 'font-semibold text-[#A64D68] underline decoration-[#A64D68]/40' : ''
-                  }`}
-                >
-                  {pageMetadata[pKey].title}
-                </button>
-                {i < 5 && <span aria-hidden="true" className="opacity-40">·</span>}
-              </React.Fragment>
-            ))}
-          </div>
-          <p className="text-[11px] text-[#9A817B]/80 font-letter italic">
-            Made with all my love, always and forever ♡
-          </p>
-        </div>
-      </footer>
 
       {/* Privacy Notice Modal */}
       <PrivacyNoticeModal
@@ -292,6 +277,8 @@ export default function App() {
       <OwnerDashboardModal
         isOpen={isOwnerDashboardOpen}
         onClose={() => setIsOwnerDashboardOpen(false)}
+        initialTab={ownerDashboardInitialTab}
+        onTriundMediaUpdated={() => setTriundMediaRefreshKey((k) => k + 1)}
       />
     </div>
   );

@@ -7,14 +7,14 @@
  */
 
 export const BACKGROUND_SONG_URL =
-  '/assets/aistudio/Dil_Se_Dil_-_Official_Music_Video___Sita_Ramam___Vishal_Chandrashekhar___Shashwat_Singh___Mandar_C.__suC_Y2eZtAw__dbf94d17.mp3';
+  '/assets/aistudio/Banjaara_Mai_Tera_-_Banjaare__Official_Video__05fd0863.mp3';
 
 export const TRACK_INFO = {
-  title: 'Dil Se Dil',
-  film: 'Sita Ramam',
-  artist: 'Vishal Chandrashekhar, Shashwat Singh',
-  displayLabel: 'Dil Se Dil ♡',
-  fullLabel: 'Dil Se Dil · Sita Ramam',
+  title: 'Banjaara Mai Tera',
+  film: 'Banjaare',
+  artist: 'Official Soundtrack',
+  displayLabel: 'Banjaara Mai Tera ♡',
+  fullLabel: 'Banjaara Mai Tera · Banjaare',
 };
 
 // Target ambient volume when entering Chapter 6: 15%
