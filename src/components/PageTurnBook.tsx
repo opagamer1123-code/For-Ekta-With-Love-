@@ -290,10 +290,10 @@ export const PageTurnBook: React.FC<PageTurnBookProps> = ({
         {/* Elegant Stationery Header */}
         <div className="mb-6 sm:mb-8 pb-3 sm:pb-4 border-b border-[#C7A66A]/20 flex flex-col gap-1 relative z-10">
           <div className="flex items-center justify-between gap-3 mb-1">
-            <span className="font-editorial text-lg sm:text-xl text-[#693D50] tracking-wide inline-flex items-center gap-2 font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C7A66A]" aria-hidden="true" />
-              {sectionTitle} {ch.chapterNumber}
-            </span>
+              <span className="font-editorial text-lg sm:text-xl text-[#693D50] tracking-wide inline-flex items-center gap-2 font-medium">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C7A66A]" aria-hidden="true" />
+                {sectionTitle} {ch.chapterNumber}
+              </span>
             <span className="text-xs font-editorial italic text-[#9A7866]">
               {ch.chapterNumber} of {total}
             </span>

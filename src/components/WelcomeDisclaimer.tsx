@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
-import { Volume2, Smartphone, X, Sparkles, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { Volume2, Smartphone, ArrowRight } from 'lucide-react';
 
 interface WelcomeDisclaimerProps {
   onContinue: () => void;
@@ -12,46 +12,12 @@ interface WelcomeDisclaimerProps {
 
 export const WelcomeDisclaimer: React.FC<WelcomeDisclaimerProps> = ({ onContinue }) => {
   const [isFadingOut, setIsFadingOut] = useState(false);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [browserType, setBrowserType] = useState<'ios-safari' | 'android-chrome' | 'other'>('other');
-  const [mobileLayoutActivated, setMobileLayoutActivated] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const ua = navigator.userAgent || '';
-    const isIOS = /iPhone|iPad|iPod/i.test(ua);
-    const isAndroid = /Android/i.test(ua);
-    const isSafari = /Safari/i.test(ua) && !/Chrome|CriOS|FxiOS/i.test(ua);
-    const isChrome = /Chrome|CriOS/i.test(ua);
-
-    if (isIOS || isSafari) {
-      setBrowserType('ios-safari');
-    } else if (isAndroid || isChrome) {
-      setBrowserType('android-chrome');
-    } else {
-      setBrowserType('other');
-    }
-  }, []);
 
   const handleContinueClick = () => {
     setIsFadingOut(true);
     setTimeout(() => {
       onContinue();
     }, 700); // Match fade-out transition duration
-  };
-
-  const handleActivateMobileLayout = () => {
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
-    if (meta) {
-      meta.setAttribute(
-        'content',
-        'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover'
-      );
-    }
-    document.documentElement.classList.add('desktop-mode-override');
-    document.documentElement.classList.add('is-mobile-device');
-    document.documentElement.setAttribute('data-desktop-mode-unticked', 'true');
-    setMobileLayoutActivated(true);
   };
 
   return (
@@ -80,7 +46,7 @@ export const WelcomeDisclaimer: React.FC<WelcomeDisclaimerProps> = ({ onContinue
           A little preparation will make this experience even more special.
         </p>
 
-        {/* SECTION 01 — DISPLAY SETTINGS */}
+        {/* SECTION 01 — DISPLAY SETTINGS & INSTRUCTIONS */}
         <div className="w-full bg-white/[0.02] border border-white/10 rounded-2xl p-6 md:p-8 mb-8 text-left backdrop-blur-sm">
           <div className="flex items-center justify-between mb-3">
             <span className="font-sans text-[11px] tracking-[0.25em] text-[#C5A878] uppercase font-semibold">
@@ -90,21 +56,28 @@ export const WelcomeDisclaimer: React.FC<WelcomeDisclaimerProps> = ({ onContinue
           </div>
 
           <p className="font-sans text-xs md:text-sm text-gray-300 font-light leading-relaxed mb-6">
-            For the best experience on your phone, please disable Desktop Site in your browser.
+            For the best experience on your phone, please disable Desktop Site in your browser using the instructions below:
           </p>
 
-          <div>
-            <button
-              type="button"
-              onClick={handleActivateMobileLayout}
-              className={`w-full py-3.5 px-5 rounded-xl border text-xs font-sans font-semibold tracking-wider uppercase transition-all cursor-pointer text-center ${
-                mobileLayoutActivated
-                  ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.2)]'
-                  : 'bg-[#C5A878] hover:bg-[#b59868] text-black border-transparent shadow-[0_4px_20px_rgba(197,168,120,0.25)]'
-              }`}
-            >
-              {mobileLayoutActivated ? '✓ Desktop Mode Turned Off' : 'Turn Off Desktop Mode'}
-            </button>
+          {/* Android Chrome Instructions */}
+          <div className="bg-black/40 border border-white/10 rounded-xl p-4 font-sans text-xs md:text-sm text-gray-300 font-light">
+            <p className="text-[#C5A878] font-semibold mb-2 uppercase tracking-wider text-[11px]">
+              Android Chrome Instructions:
+            </p>
+            <ol className="space-y-2 pl-4 list-decimal text-gray-300">
+              <li>
+                Tap the three-dot menu (<strong className="text-white">⋮</strong>) in the top-right corner of your browser.
+              </li>
+              <li>
+                Find the checkbox for <strong className="text-white">Desktop site</strong>.
+              </li>
+              <li>
+                Uncheck or disable it.
+              </li>
+              <li>
+                Return to the website and refresh.
+              </li>
+            </ol>
           </div>
         </div>
 
@@ -143,115 +116,6 @@ export const WelcomeDisclaimer: React.FC<WelcomeDisclaimerProps> = ({ onContinue
         </div>
 
       </div>
-
-      {/* INSTRUCTIONAL MODAL */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300">
-          <div className="relative bg-[#111111] border border-[#C5A878]/30 rounded-3xl max-w-md w-full p-6 md:p-8 text-left shadow-[0_20px_60px_rgba(0,0,0,0.8)]">
-            <button
-              onClick={() => setIsModalOpen(false)}
-              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
-              aria-label="Close modal"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <h3 className="font-serif text-xl md:text-2xl font-light text-[#FFFDF9] mb-2 uppercase tracking-wide">
-              Disable Desktop Site
-            </h3>
-            <p className="font-sans text-xs text-[#C5A878] mb-6 uppercase tracking-wider">
-              {browserType === 'ios-safari' ? 'iPhone Safari Instructions' : browserType === 'android-chrome' ? 'Android Chrome Instructions' : 'General Browser Instructions'}
-            </p>
-
-            {browserType === 'ios-safari' && (
-              <ol className="space-y-3 font-sans text-xs md:text-sm text-gray-300 font-light mb-6">
-                <li className="flex items-start gap-3">
-                  <span className="text-[#C5A878] font-mono">1.</span>
-                  <span>Tap the page settings button or <strong className="text-white">AA</strong> menu icon on the left of the address bar.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-[#C5A878] font-mono">2.</span>
-                  <span>Select <strong className="text-white">Website Settings</strong> or <strong className="text-white">Request Mobile Website</strong>.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-[#C5A878] font-mono">3.</span>
-                  <span>Turn off Request Desktop Website if it is enabled.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-[#C5A878] font-mono">4.</span>
-                  <span>Refresh the page.</span>
-                </li>
-              </ol>
-            )}
-
-            {browserType === 'android-chrome' && (
-              <ol className="space-y-3 font-sans text-xs md:text-sm text-gray-300 font-light mb-6">
-                <li className="flex items-start gap-3">
-                  <span className="text-[#C5A878] font-mono">1.</span>
-                  <span>Tap the three-dot menu (<strong className="text-white">⋮</strong>) in the top-right corner of your browser.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-[#C5A878] font-mono">2.</span>
-                  <span>Find the checkbox for <strong className="text-white">Desktop site</strong>.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-[#C5A878] font-mono">3.</span>
-                  <span>Uncheck or disable it.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-[#C5A878] font-mono">4.</span>
-                  <span>Return to the website and refresh.</span>
-                </li>
-              </ol>
-            )}
-
-            {browserType === 'other' && (
-              <ol className="space-y-3 font-sans text-xs md:text-sm text-gray-300 font-light mb-6">
-                <li className="flex items-start gap-3">
-                  <span className="text-[#C5A878] font-mono">1.</span>
-                  <span>Open your browser menu or settings.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-[#C5A878] font-mono">2.</span>
-                  <span>Look for <strong className="text-white">Desktop site</strong> or <strong className="text-white">Request Desktop Website</strong>.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-[#C5A878] font-mono">3.</span>
-                  <span>Turn it off if enabled, or click &apos;Continue in Mobile Layout&apos; below.</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <span className="text-[#C5A878] font-mono">4.</span>
-                  <span>Refresh the page.</span>
-                </li>
-              </ol>
-            )}
-
-            <p className="text-[11px] text-gray-400 italic mb-6">
-              Note: Browser settings are managed directly by your browser app.
-            </p>
-
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  handleActivateMobileLayout();
-                  setIsModalOpen(false);
-                }}
-                className="flex-1 py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-sans text-xs font-medium uppercase tracking-wider transition-colors cursor-pointer text-center"
-              >
-                Use Mobile Layout Instead
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="flex-1 py-3 px-4 rounded-xl bg-[#C5A878] hover:bg-[#b59868] text-black font-sans text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer text-center"
-              >
-                Got It
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
