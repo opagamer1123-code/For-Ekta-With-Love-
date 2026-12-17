@@ -573,9 +573,9 @@ export const ProposalSection: React.FC<ProposalSectionProps> = ({
           <button
             onClick={onPrevPage}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#C7A66A]/40 hover:border-[#C7A66A] text-[#693D50] hover:bg-[#F8F0E5] text-sm font-medium transition-all cursor-pointer"
-            aria-label="Return to A Little Prayer, A Lot of Love chapter"
+            aria-label="Return to A Garden That Never Wilts chapter"
           >
-            <span>← Previous: A Little Prayer ♡</span>
+            <span>← Previous: Her Garden ♡</span>
           </button>
         ) : (
           <div className="invisible sm:block w-28" aria-hidden="true" />
@@ -583,7 +583,7 @@ export const ProposalSection: React.FC<ProposalSectionProps> = ({
 
         <div className="flex items-center gap-3">
           <div className="text-xs text-[#9A7866] font-editorial uppercase tracking-wider font-medium">
-            Chapter 07 of 07 · Questions ♡
+            Chapter 08 of 08 · Questions ♡
           </div>
         </div>
 

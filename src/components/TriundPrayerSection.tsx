@@ -339,16 +339,16 @@ export const TriundPrayerSection: React.FC<TriundPrayerSectionProps> = ({
           </button>
 
           <div className="text-xs text-[#9A7866] font-editorial uppercase tracking-wider font-medium text-center">
-            Chapter 06 of 07 · Triund, Himachal Pradesh ♡
+            Chapter 06 of 08 · Triund, Himachal Pradesh ♡
           </div>
 
           <button
             type="button"
             onClick={onNextPage}
             className="inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 rounded-xl bg-[#693D50] hover:bg-[#573142] text-[#FFF8ED] text-xs sm:text-sm font-medium shadow-sm hover:shadow-md transition-all border border-[#C7A66A]/30 cursor-pointer whitespace-nowrap shrink-0"
-            aria-label="Continue to Questions chapter"
+            aria-label="Continue to Her Garden chapter"
           >
-            <span>Next: Questions ♡</span>
+            <span>Next: Her Garden ♡</span>
             <ChevronRight className="w-4 h-4 text-[#FFF8ED]" />
           </button>
         </nav>

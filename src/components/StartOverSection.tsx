@@ -208,7 +208,7 @@ export const StartOverSection: React.FC<StartOverSectionProps> = ({
         </button>
 
         <div className="text-xs text-[#9A7866] font-editorial uppercase tracking-wider font-medium text-center">
-          Chapter 05 of 07 · Let's Start Over ♡
+          Chapter 05 of 08 · Let's Start Over ♡
         </div>
 
         <button

@@ -13,6 +13,7 @@ import { ProposalSection } from './components/ProposalSection';
 import { NoOneElseSection } from './components/NoOneElseSection';
 import { StartOverSection } from './components/StartOverSection';
 import { TriundPrayerSection } from './components/TriundPrayerSection';
+import { HerGardenSection } from './components/HerGardenSection';
 import { PrivacyNoticeModal } from './components/PrivacyNoticeModal';
 import { OwnerDashboardModal, OwnerDashboardTab } from './components/OwnerDashboardModal';
 import { DesktopModePhoneBanner } from './components/DesktopModePhoneBanner';
@@ -29,6 +30,7 @@ export type AppPage =
   | 'no-one-else'
   | 'start-over'
   | 'triund-prayer'
+  | 'her-garden'
   | 'questions';
 
 export default function App() {
@@ -42,6 +44,7 @@ export default function App() {
       if (hash === 'no-one-else' || hash === 'no-one-else-section' || hash === 'theres-no-one-else') return 'no-one-else';
       if (hash === 'start-over' || hash === 'start-over-section' || hash === 'lets-start-over') return 'start-over';
       if (hash === 'triund-prayer' || hash === 'triund-prayer-section' || hash === 'triund' || hash === 'prayer' || hash === 'hanuman-prayer') return 'triund-prayer';
+      if (hash === 'her-garden' || hash === 'her-garden-section' || hash === 'garden') return 'her-garden';
       if (hash === 'questions' || hash === 'proposal' || hash === 'proposal-section') return 'questions';
     }
     return 'home';
@@ -86,6 +89,7 @@ export default function App() {
       } else if (hash === 'no-one-else' || hash === 'no-one-else-section' || hash === 'theres-no-one-else') setCurrentPage('no-one-else');
       else if (hash === 'start-over' || hash === 'start-over-section' || hash === 'lets-start-over') setCurrentPage('start-over');
       else if (hash === 'triund-prayer' || hash === 'triund-prayer-section' || hash === 'triund' || hash === 'prayer' || hash === 'hanuman-prayer') setCurrentPage('triund-prayer');
+      else if (hash === 'her-garden' || hash === 'her-garden-section' || hash === 'garden') setCurrentPage('her-garden');
       else if (hash === 'questions' || hash === 'proposal' || hash === 'proposal-section') setCurrentPage('questions');
       else if (hash === 'home' || hash === 'envelope-section' || hash === '') setCurrentPage('home');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -129,7 +133,8 @@ export default function App() {
       else if (e.key === '4') navigateToPage('no-one-else');
       else if (e.key === '5') navigateToPage('start-over');
       else if (e.key === '6') navigateToPage('triund-prayer');
-      else if (e.key === '7') navigateToPage('questions');
+      else if (e.key === '7') navigateToPage('her-garden');
+      else if (e.key === '8') navigateToPage('questions');
     };
 
     window.addEventListener('keydown', handleGlobalKey);
@@ -157,6 +162,7 @@ export default function App() {
     else if (target === 'no-one-else-section' || target === 'no-one-else' || target === 'theres-no-one-else') resolvedPage = 'no-one-else';
     else if (target === 'start-over-section' || target === 'start-over' || target === 'lets-start-over') resolvedPage = 'start-over';
     else if (target === 'triund-prayer-section' || target === 'triund-prayer' || target === 'triund' || target === 'prayer' || target === 'hanuman-prayer') resolvedPage = 'triund-prayer';
+    else if (target === 'her-garden-section' || target === 'her-garden' || target === 'garden') resolvedPage = 'her-garden';
     else if (target === 'proposal-section' || target === 'questions' || target === 'proposal') resolvedPage = 'questions';
 
     setCurrentPage(resolvedPage);
@@ -256,7 +262,7 @@ export default function App() {
             {/* DEDICATED PAGE 6: A Little Prayer, A Lot of Love (Triund & Hanuman Dada Letter) */}
             {currentPage === 'triund-prayer' && (
               <TriundPrayerSection
-                onNextPage={() => navigateToPage('questions')}
+                onNextPage={() => navigateToPage('her-garden')}
                 onPrevPage={() => navigateToPage('start-over')}
                 onOpenAdminUpload={() => {
                   setOwnerDashboardInitialTab('triund');
@@ -266,11 +272,19 @@ export default function App() {
               />
             )}
 
-            {/* DEDICATED PAGE 7: Questions */}
+            {/* DEDICATED PAGE 7: For Ekta — A Garden That Never Wilts */}
+            {currentPage === 'her-garden' && (
+              <HerGardenSection
+                onNextPage={() => navigateToPage('questions')}
+                onPrevPage={() => navigateToPage('triund-prayer')}
+              />
+            )}
+
+            {/* DEDICATED PAGE 8: Questions */}
             {currentPage === 'questions' && (
               <ProposalSection
                 onBackToLetter={() => navigateToPage('letter')}
-                onPrevPage={() => navigateToPage('triund-prayer')}
+                onPrevPage={() => navigateToPage('her-garden')}
                 onGoHome={() => navigateToPage('home')}
               />
             )}

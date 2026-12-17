@@ -32,6 +32,13 @@ const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
 app.use(express.json({ limit: '1mb' }));
 app.use('/assets', express.static(path.resolve(__dirname, 'public/assets')));
+app.use(
+  '/her-garden',
+  express.static(path.resolve(__dirname, 'public/her-garden'), {
+    index: 'index.html',
+    maxAge: '1h',
+  })
+);
 
 // Persistent storage directory for admin-uploaded Triund video & thumbnail
 const TRIUND_UPLOAD_DIR = path.resolve(__dirname, 'public/uploads/triund');

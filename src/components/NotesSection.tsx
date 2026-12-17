@@ -45,7 +45,7 @@ export const NotesSection: React.FC<NotesSectionProps> = ({
         )}
 
         <div className="text-xs text-[#9A7866] font-editorial uppercase tracking-wider font-medium">
-          Chapter 03 of 07 · Moments in Motion ♡
+          Chapter 03 of 08 · Moments in Motion ♡
         </div>
 
         {onNextPage && (

@@ -463,7 +463,7 @@ export const NoOneElseSection: React.FC<NoOneElseSectionProps> = ({
 
         {/* Center Chapter Indicator */}
         <div className="text-xs text-[#9A7866] font-editorial uppercase tracking-wider font-medium text-center">
-          Chapter 04 of 07 · There's No One Else in My Heart ♡
+          Chapter 04 of 08 · There's No One Else in My Heart ♡
         </div>
 
         {/* Next Button to Let's Start Over */}

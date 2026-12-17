@@ -15,7 +15,8 @@ const CHAPTER_CONFIG: Array<{ key: AppPage; index: number; title: string; subtit
   { key: 'no-one-else', index: 4, title: 'No One Else ♡', subtitle: 'Deepest Feelings' },
   { key: 'start-over', index: 5, title: "Let's Start Over ♡", subtitle: 'A New Beginning' },
   { key: 'triund-prayer', index: 6, title: 'A Little Prayer ♡', subtitle: 'Triund & Hanuman Dada' },
-  { key: 'questions', index: 7, title: 'Questions', subtitle: 'Her Answer' },
+  { key: 'her-garden', index: 7, title: 'Her Garden ♡', subtitle: 'A Garden That Never Wilts' },
+  { key: 'questions', index: 8, title: 'Questions', subtitle: 'Her Answer' },
 ];
 
 export const MobileChapterBar: React.FC<MobileChapterBarProps> = ({
